@@ -25,10 +25,10 @@ export function Footer() {
             <Link to="/">HOME</Link>
             <Link to="/competitions">COMPETITIONS</Link>
             <Link to="/leaderboard">LEADERBOARD</Link>
-            <Link to="/login">LOGIN</Link>
-            <Link to="/register">REGISTER</Link>
-            <Link to="/verify-email">VERIFY EMAIL</Link>
-            <Link to="/forgot-password">PASSWORD RECOVERY</Link>
+            <Link to="/about">ABOUT</Link>
+            <Link to="/rules">RULES</Link>
+            <Link to="/faq">FAQ</Link>
+            <Link to="/contact">CONTACT</Link>
           </div>
         </div>
 

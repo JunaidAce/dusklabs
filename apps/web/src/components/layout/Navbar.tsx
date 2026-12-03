@@ -229,6 +229,11 @@ export function Navbar() {
                     PLATFORM SETTINGS
                   </Link>
                 )}
+                {user?.permissions.includes('platform:settings:manage') && (
+                  <Link to="/admin/pages" className="dl-drawer-link" onClick={() => setDrawerOpen(false)}>
+                    PAGES CMS
+                  </Link>
+                )}
               </div>
             </div>
 

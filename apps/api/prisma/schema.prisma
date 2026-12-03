@@ -68,6 +68,7 @@ model User {
   moderationsPerformed      AccountModerationRecord[]     @relation("ModerationActor")
   disputeCorrections        SubmissionDisputeCorrection[] @relation("DisputeAdmin")
   updatedPlatformSettings   PlatformSettings[]            @relation("SettingsUpdater")
+  updatedSitePages          SitePage[]                    @relation("SitePageUpdater")
 
   @@index([accountStatus])
 }
@@ -728,4 +729,18 @@ model PlatformSettings {
   updatedAt                        DateTime @updatedAt
 
   updatedBy User? @relation("SettingsUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+model SitePage {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  content     String
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  updatedBy User? @relation("SitePageUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
 }

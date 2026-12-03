@@ -7,6 +7,7 @@ import { AchievementsPage } from './pages/AchievementsPage';
 import { AdminAnalyticsPage } from './pages/AdminAnalyticsPage';
 import { AdminAuditLogsPage } from './pages/AdminAuditLogsPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { AdminPagesPage } from './pages/AdminPagesPage';
 import { AdminSettingsPage } from './pages/AdminSettingsPage';
 import { AdminUsersPage } from './pages/AdminUsersPage';
 import { ChallengeDetailPage } from './pages/ChallengeDetailPage';
@@ -16,6 +17,7 @@ import { CompetitionDetailPage } from './pages/CompetitionDetailPage';
 import { CompetitionsListPage } from './pages/CompetitionsListPage';
 import { ContactPage } from './pages/ContactPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { FaqPage } from './pages/FaqPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LandingPage } from './pages/LandingPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
@@ -80,6 +82,7 @@ export function App() {
             <Route path="/users/:username" element={<ProfilePage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/rules" element={<RulesPage />} />
+            <Route path="/faq" element={<FaqPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route
               path="/admin"
@@ -110,6 +113,14 @@ export function App() {
               element={
                 <ProtectedRoute>
                   <AdminAnalyticsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/pages"
+              element={
+                <ProtectedRoute>
+                  <AdminPagesPage />
                 </ProtectedRoute>
               }
             />

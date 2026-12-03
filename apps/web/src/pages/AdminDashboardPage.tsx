@@ -126,6 +126,9 @@ export function AdminDashboardPage() {
             <LinkButton to="/admin/challenges" variant="ghost">
               MANAGE CHALLENGES
             </LinkButton>
+            <LinkButton to="/admin/pages" variant="ghost">
+              MANAGE PAGES
+            </LinkButton>
             <Button type="button" variant="gold" disabled={loading} onClick={() => void load()}>
               {loading ? 'REFRESHING...' : 'REFRESH TELEMETRY'}
             </Button>

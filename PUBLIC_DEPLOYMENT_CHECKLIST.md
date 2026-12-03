@@ -72,7 +72,7 @@ Work through it top-to-bottom. Test each item before moving on.
 - [x] **Challenge catalog UX** - solved badges, solve counts, category filter chips/dropdown, hide-solved toggle, sort. (API: `isSolved`, `hideSolved`; Web: `ChallengesCatalogPage.tsx`)
 - [ ] **Solve feed / first blood timeline** - public recent solves and first bloods.
 - [ ] **Score progression graph** - top N teams/users over time.
-- [ ] **Editable pages/CMS** - admin-editable Rules/FAQ/About pages.
+- [x] **Editable pages/CMS** - admin-editable Rules/FAQ/About/custom pages (`SitePage` model, public/admin API, Admin Pages CMS UI, SafeMarkdown rendering with fallback).
 - [ ] **Challenge import/export** - admin backup/import/export (careful with flag secrets).
 - [ ] **Team management polish** - captain transfer, invites, roster lock messaging.
 - [ ] **Moderation UI** - complete `/admin/moderation` when specs are available.
@@ -101,4 +101,5 @@ Work through it top-to-bottom. Test each item before moving on.
 - [x] Production startup/docs hardening: root build/start scripts, README first-deploy section, PM2/systemd/Caddy/Nginx examples, `deploy/ecosystem.config.cjs`.
 - [x] Admin/bootstrap hardening: `admin:create`, `admin:promote`, `admin:list`, `admin:delete` scripts added and tested.
 - [x] Challenge catalog UX: solved badges, solve counts, category chips, hide-solved toggle (`apps/api/src/modules/challenges/*`, `apps/web/src/pages/ChallengesCatalogPage.tsx`).
+- [x] Editable pages/CMS: `SitePage` model + public/admin API + Admin Pages CMS + Rules/About/FAQ render CMS markdown with fallback.
 - [ ] Not yet deployed publicly; ops/infrastructure items above still required.

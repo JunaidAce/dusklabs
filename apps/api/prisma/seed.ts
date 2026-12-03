@@ -95,13 +95,93 @@ async function main() {
     });
   }
 
+  const DEFAULT_PAGES = [
+    {
+      slug: 'rules',
+      title: 'Rules & Guidelines',
+      sortOrder: 1,
+      content: [
+        '## 01 Fair Play & Flag Integrity',
+        '- Sharing flags, solution write-ups, or unlocked hints across competing individuals or teams during an active competition is strictly prohibited.',
+        '- Participants may not register or compete on multiple teams within the same competition.',
+        '- Attempted brute-forcing of flag submission endpoints is rate-limited and audited.',
+        '',
+        '## 02 Platform Scope & Infrastructure',
+        '- All StrawLabs challenges use the static Jeopardy downloadable-artifact format. Solve challenges locally on your own workstation.',
+        '- Do not run automated scanners, denial-of-service traffic, or exploitation payloads against StrawLabs web servers, APIs, or other participants.',
+        '- If you discover a platform vulnerability, submit a report via the Contact page under Security Disclosure.',
+        '',
+        '## 03 Teams, Eligibility & Roster Locks',
+        '- Competitions enforce configured participation modes (INDIVIDUAL, TEAM, or HYBRID) and team size bounds.',
+        '- When roster locking is enabled, team memberships cannot be altered once a competition transitions to LIVE.',
+        '- Challenge Authors and Competition Organizers cannot earn scored solves on challenges or competitions they author or manage.',
+        '',
+        '## 04 Scoring, Hints & Tie-Breaking',
+        '- Dynamic challenges decay quadratically from initialPoints toward minPoints as solve counts increase, according to competition policy.',
+        '- First Blood awards bonus points (when enabled) exclusively to the first eligible solver.',
+        '- Hint penalties deduct atomically at unlock time and cap at remaining challenge points unless negative scores are explicitly configured.',
+        '- Leaderboard ties break by: (1) higher total score, (2) more solved challenges, (3) earlier last solve timestamp.',
+      ].join('\n'),
+    },
+    {
+      slug: 'about',
+      title: 'About StrawLabs',
+      sortOrder: 2,
+      content: [
+        'StrawLabs is an independent Jeopardy-style Capture The Flag platform built for secure software development practice.',
+        '',
+        '## Designed for Integrity',
+        '- **Static Jeopardy Model:** Participants download verified artifacts and solve challenges locally.',
+        '- **Transactional Scoring:** Solves, First Blood bonuses, and hint penalties are recorded as immutable score transactions.',
+        '- **Security Defenses:** Argon2id credentials, HTTP-only revocable sessions, CSRF verification, keyed flag protection, and backend-enforced RBAC.',
+        '',
+        '## Get Started',
+        '- Browse competitions and challenges.',
+        '- Read the rules before competing.',
+        '- Report issues through the Contact page.',
+      ].join('\n'),
+    },
+    {
+      slug: 'faq',
+      title: 'FAQ',
+      sortOrder: 3,
+      content: [
+        '## General',
+        '### What is StrawLabs?',
+        'StrawLabs is a Jeopardy-style Capture The Flag (CTF) platform for security learning and competition.',
+        '',
+        '### How do I participate?',
+        'Create an account, join a competition (if required), open challenges, download artifacts, solve locally, and submit flags.',
+        '',
+        '## Challenges & Scoring',
+        '### Why did my points change?',
+        'Dynamic challenges can be rescored based on competition scoring policy. Hint unlocks may deduct points.',
+        '',
+        '### What is First Blood?',
+        'The first eligible solve on a challenge can receive a First Blood bonus when enabled.',
+        '',
+        '## Support',
+        '### I found a platform bug or security issue.',
+        'Use the Contact page and report it responsibly.',
+      ].join('\n'),
+    },
+  ];
+
+  for (const p of DEFAULT_PAGES) {
+    await prisma.sitePage.upsert({
+      where: { slug: p.slug },
+      update: {},
+      create: { ...p, isPublished: true },
+    });
+  }
+
   await prisma.platformSettings.upsert({
     where: { id: 'default' },
     update: {},
     create: { id: 'default' },
   });
 
-  console.log('Seeded roles, permissions, 9 categories, 12 achievements, and default platform settings.');
+  console.log('Seeded roles, permissions, 9 categories, 12 achievements, default pages, and default platform settings.');
 }
 
 main()

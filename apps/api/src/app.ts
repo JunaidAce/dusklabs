@@ -48,6 +48,8 @@ import { AnalyticsService } from './modules/analytics/analytics.service.js';
 import { registerAnalyticsRoutes } from './modules/analytics/analytics.routes.js';
 import { PlatformSettingsService } from './modules/settings/settings.service.js';
 import { registerSettingsRoutes } from './modules/settings/settings.routes.js';
+import { PagesService } from './modules/pages/pages.service.js';
+import { registerPagesRoutes } from './modules/pages/pages.routes.js';
 import { registerSecurityPlugins } from './plugins/security.js';
 import { registerErrorHandler } from './utils/errors.js';
 
@@ -78,6 +80,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
 
   const auditService = new AuditService(prisma);
   const settingsService = new PlatformSettingsService(prisma, auditService);
+  const pagesService = new PagesService(prisma, auditService);
   const authService = new AuthService(prisma, auditService, !isProduction, undefined, settingsService);
   const { attachSession, requireAuth, requireCsrf, requirePermission } = createAuthMiddleware(
     prisma,
@@ -341,6 +344,14 @@ export async function buildApp(options: BuildAppOptions = {}) {
 
   registerSettingsRoutes(app, {
     settingsService,
+    attachSession,
+    requireAuth,
+    requireCsrf,
+    requirePermission,
+  });
+
+  registerPagesRoutes(app, {
+    pagesService,
     attachSession,
     requireAuth,
     requireCsrf,

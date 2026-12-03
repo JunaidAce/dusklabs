@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { LinkButton } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { HexMark } from '../components/ui/HexMark';
+import { SafeMarkdown } from '../components/ui/SafeMarkdown';
 import { apiFetch } from '../lib/api';
 
 interface CategorySummary {
@@ -13,12 +14,50 @@ interface CategorySummary {
 
 export function AboutPage() {
   const [categories, setCategories] = useState<CategorySummary[]>([]);
+  const [cms, setCms] = useState<{ title: string; content: string } | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     apiFetch<{ categories: CategorySummary[] }>('/api/v1/categories')
       .then((res) => setCategories(res.categories))
       .catch(() => {});
+    apiFetch<{ page: { title: string; content: string } }>('/api/v1/pages/about')
+      .then((res) => setCms(res.page))
+      .catch(() => {})
+      .finally(() => setLoaded(true));
   }, []);
+
+  if (cms?.content) {
+    return (
+      <section className="dl-section" style={{ borderBottom: 'none' }}>
+        <div className="dl-container">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+            <HexMark size={24} />
+            <span className="dl-label">PLATFORM</span>
+          </div>
+          <h1 className="dl-display-2" style={{ marginBottom: '24px' }}>
+            {cms.title || 'ABOUT STRAWLABS'}
+          </h1>
+          <Card>
+            <SafeMarkdown content={cms.content} />
+          </Card>
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginTop: '32px' }}>
+            <LinkButton to="/competitions" variant="gold">EXPLORE COMPETITIONS</LinkButton>
+            <LinkButton to="/rules" variant="ghost">READ PLATFORM RULES</LinkButton>
+            <LinkButton to="/contact" variant="ghost">CONTACT TEAM</LinkButton>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (!loaded) {
+    return (
+      <section className="dl-section" style={{ borderBottom: 'none' }}>
+        <div className="dl-container"><div className="dl-label">LOADING...</div></div>
+      </section>
+    );
+  }
 
   return (
     <>
@@ -53,7 +92,7 @@ export function AboutPage() {
               </h3>
               <p style={{ color: 'var(--text-ash)', fontSize: '14px', margin: 0 }}>
                 Participants download SHA-256 verified artifacts inspected by our Rust attachment processor
-                and solve challenges locally on their own machines—eliminating shared target interference.
+                and solve challenges locally on their own machines, eliminating shared target interference.
               </p>
             </Card>
             <Card>
@@ -98,15 +137,9 @@ export function AboutPage() {
           </div>
 
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginTop: '32px' }}>
-            <LinkButton to="/competitions" variant="gold">
-              EXPLORE COMPETITIONS
-            </LinkButton>
-            <LinkButton to="/rules" variant="ghost">
-              READ PLATFORM RULES
-            </LinkButton>
-            <LinkButton to="/contact" variant="ghost">
-              CONTACT TEAM
-            </LinkButton>
+            <LinkButton to="/competitions" variant="gold">EXPLORE COMPETITIONS</LinkButton>
+            <LinkButton to="/rules" variant="ghost">READ PLATFORM RULES</LinkButton>
+            <LinkButton to="/contact" variant="ghost">CONTACT TEAM</LinkButton>
           </div>
         </div>
       </section>
