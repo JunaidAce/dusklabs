@@ -281,4 +281,85 @@ export class LeaderboardsService {
       },
     };
   }
+
+  async getProgression(params: {
+    competitionId?: string | null;
+    entityType: 'INDIVIDUAL' | 'TEAM';
+    top?: number;
+    asOf?: Date;
+    freezeAt?: Date | null;
+  }) {
+    const topN = Math.min(10, Math.max(1, params.top ?? 10));
+    const standings = await this.scoringService.computeStandings({
+      competitionId: params.competitionId,
+      entityType: params.entityType,
+      allowNegative: false,
+      asOf: params.asOf,
+    });
+    const top = standings.slice(0, topN);
+    if (top.length === 0) {
+      return { series: [], freeze: { isFrozen: Boolean(params.asOf && params.freezeAt), freezeAt: params.freezeAt?.toISOString() ?? null } };
+    }
+
+    const entityIds = top.map((e) => e.entityId);
+    const txWhere: any = {
+      ...(params.competitionId !== undefined ? { competitionId: params.competitionId } : {}),
+      ...(params.asOf ? { createdAt: { lte: params.asOf } } : {}),
+      ...(params.entityType === 'TEAM' ? { teamId: { in: entityIds } } : { userId: { in: entityIds } }),
+    };
+
+    const txs = await this.prisma.scoreTransaction.findMany({
+      where: txWhere,
+      select: { userId: true, teamId: true, deltaPoints: true, createdAt: true },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    const series = top.map((e) => {
+      let cum = 0;
+      const points: Array<{ t: string; score: number }> = [];
+      for (const tx of txs) {
+        const key = params.entityType === 'TEAM' ? tx.teamId : tx.userId;
+        if (key !== e.entityId) continue;
+        cum += tx.deltaPoints;
+        points.push({ t: tx.createdAt.toISOString(), score: cum });
+      }
+      return {
+        entityId: e.entityId,
+        name: e.name,
+        rank: e.rank,
+        totalPoints: e.totalPoints,
+        points,
+      };
+    });
+
+    return {
+      series,
+      freeze: { isFrozen: Boolean(params.asOf && params.freezeAt), freezeAt: params.freezeAt?.toISOString() ?? null },
+    };
+  }
+
+  async getCompetitionProgression(params: {
+    slug: string;
+    entityType: 'INDIVIDUAL' | 'TEAM';
+    top?: number;
+    auth: AuthenticatedContext | null;
+    asOf?: Date;
+    freezeAt?: Date | null;
+  }) {
+    const comp = await this.prisma.competition.findUnique({
+      where: { slug: params.slug },
+      select: { id: true, status: true, createdById: true },
+    });
+    if (!comp) throw new NotFoundError('Competition not found');
+    if (comp.status === 'DRAFT' && !this.isStaffForCompetition(params.auth, comp.createdById)) {
+      throw new NotFoundError('Competition not found');
+    }
+    return this.getProgression({
+      competitionId: comp.id,
+      entityType: params.entityType,
+      top: params.top,
+      asOf: params.asOf,
+      freezeAt: params.freezeAt,
+    });
+  }
 }

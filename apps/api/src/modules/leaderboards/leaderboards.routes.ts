@@ -105,4 +105,53 @@ export function registerLeaderboardRoutes(
       return deps.leaderboardsService.getCategoryStats(competitionId, asOf);
     },
   );
+
+  app.get(
+    '/api/v1/leaderboards/global/progression',
+    { preHandler: [deps.attachSession] },
+    async (request) => {
+      const settings = await deps.settingsService.getSettings();
+      if (!settings.scoreboardVisible && !canViewHiddenScoreboard(request.auth)) {
+        throw new ForbiddenError('Scoreboard is currently hidden by platform settings.');
+      }
+      const freezeAt = (settings as any).scoreboardFreezeAt ?? null;
+      const asOf = resolveFreezeAsOf(freezeAt, request.auth);
+      const q = z.object({
+        type: z.enum(['INDIVIDUAL', 'TEAM']).default('INDIVIDUAL'),
+        top: z.coerce.number().int().min(1).max(10).default(10),
+      }).parse(request.query);
+      return deps.leaderboardsService.getProgression({
+        entityType: q.type,
+        top: q.top,
+        asOf,
+        freezeAt: freezeAt ? new Date(freezeAt) : null,
+      });
+    },
+  );
+
+  app.get(
+    '/api/v1/leaderboards/competitions/:slug/progression',
+    { preHandler: [deps.attachSession] },
+    async (request) => {
+      const settings = await deps.settingsService.getSettings();
+      if (!settings.scoreboardVisible && !canViewHiddenScoreboard(request.auth)) {
+        throw new ForbiddenError('Scoreboard is currently hidden by platform settings.');
+      }
+      const freezeAt = (settings as any).scoreboardFreezeAt ?? null;
+      const asOf = resolveFreezeAsOf(freezeAt, request.auth);
+      const { slug } = z.object({ slug: z.string().min(1).max(64) }).parse(request.params);
+      const q = z.object({
+        type: z.enum(['INDIVIDUAL', 'TEAM']).default('INDIVIDUAL'),
+        top: z.coerce.number().int().min(1).max(10).default(10),
+      }).parse(request.query);
+      return deps.leaderboardsService.getCompetitionProgression({
+        slug,
+        entityType: q.type,
+        top: q.top,
+        auth: request.auth,
+        asOf,
+        freezeAt: freezeAt ? new Date(freezeAt) : null,
+      });
+    },
+  );
 }

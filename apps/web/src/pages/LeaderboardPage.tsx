@@ -48,10 +48,67 @@ interface LeaderboardResponse {
   freeze?: { isFrozen: boolean; freezeAt: string | null };
 }
 
+interface ProgressionPoint { t: string; score: number }
+interface ProgressionSeries { entityId: string; name: string; rank: number; totalPoints: number; points: ProgressionPoint[] }
+interface ProgressionResponse { series: ProgressionSeries[]; freeze?: { isFrozen: boolean; freezeAt: string | null } }
+
 interface CompOption {
   slug: string;
   title: string;
   status: string;
+}
+
+const CHART_COLORS = ['#ff2d45', '#78dca0', '#4da6ff', '#ffd166', '#c792ea', '#ff8c42', '#7ee787', '#f472b6', '#60a5fa', '#facc15'];
+
+function ProgressionChart({ series }: { series: ProgressionSeries[] }) {
+  if (series.length === 0) return <div className="dl-label">NO PROGRESSION DATA YET</div>;
+  const w = 800;
+  const h = 260;
+  const pad = { l: 44, r: 12, t: 10, b: 28 };
+  const allPoints = series.flatMap((s) => s.points);
+  if (allPoints.length === 0) return <div className="dl-label">NO PROGRESSION DATA YET</div>;
+
+  const times = allPoints.map((p) => new Date(p.t).getTime());
+  const scores = allPoints.map((p) => p.score);
+  const minT = Math.min(...times);
+  const maxT = Math.max(...times);
+  const minS = Math.min(0, ...scores);
+  const maxS = Math.max(1, ...scores);
+  const x = (t: number) => pad.l + ((t - minT) / Math.max(1, maxT - minT)) * (w - pad.l - pad.r);
+  const y = (s: number) => h - pad.b - ((s - minS) / Math.max(1, maxS - minS)) * (h - pad.t - pad.b);
+
+  return (
+    <div>
+      <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', height: 'auto', display: 'block' }}>
+        <line x1={pad.l} y1={pad.t} x2={pad.l} y2={h - pad.b} stroke="rgba(255,255,255,0.2)" />
+        <line x1={pad.l} y1={h - pad.b} x2={w - pad.r} y2={h - pad.b} stroke="rgba(255,255,255,0.2)" />
+        {[0, 0.5, 1].map((r) => {
+          const sv = minS + (maxS - minS) * r;
+          const yy = y(sv);
+          return (
+            <g key={r}>
+              <line x1={pad.l} y1={yy} x2={w - pad.r} y2={yy} stroke="rgba(255,255,255,0.06)" />
+              <text x={pad.l - 6} y={yy + 4} textAnchor="end" fontSize="10" fill="rgba(255,255,255,0.55)">{Math.round(sv)}</text>
+            </g>
+          );
+        })}
+        {series.map((s, i) => {
+          const pts = s.points.length > 0 ? s.points : [{ t: new Date(minT).toISOString(), score: 0 }];
+          const d = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${x(new Date(p.t).getTime()).toFixed(1)} ${y(p.score).toFixed(1)}`).join(' ');
+          const color = CHART_COLORS[i % CHART_COLORS.length];
+          return <path key={s.entityId} d={d} fill="none" stroke={color} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />;
+        })}
+      </svg>
+      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '8px' }}>
+        {series.map((s, i) => (
+          <span key={s.entityId} className="dl-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <span style={{ width: 10, height: 10, background: CHART_COLORS[i % CHART_COLORS.length], display: 'inline-block' }} />
+            #{s.rank} {s.name}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export function LeaderboardPage() {
@@ -61,6 +118,7 @@ export function LeaderboardPage() {
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [competitions, setCompetitions] = useState<CompOption[]>([]);
   const [data, setData] = useState<LeaderboardResponse | null>(null);
+  const [progression, setProgression] = useState<ProgressionResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -87,18 +145,36 @@ export function LeaderboardPage() {
     }
   }, [entityType, page, scopeSlug]);
 
+  const fetchProgression = useCallback(async () => {
+    try {
+      const endpoint =
+        scopeSlug === 'GLOBAL'
+          ? `/api/v1/leaderboards/global/progression?type=${entityType}&top=10`
+          : `/api/v1/leaderboards/competitions/${encodeURIComponent(scopeSlug)}/progression?type=${entityType}&top=10`;
+      const res = await apiFetch<ProgressionResponse>(endpoint);
+      setProgression(res);
+    } catch {
+      setProgression(null);
+    }
+  }, [entityType, scopeSlug]);
+
   useEffect(() => {
     setLoading(true);
     void fetchBoard();
   }, [fetchBoard]);
 
   useEffect(() => {
+    void fetchProgression();
+  }, [fetchProgression]);
+
+  useEffect(() => {
     if (!autoRefresh) return;
     const timer = setInterval(() => {
       void fetchBoard();
+      void fetchProgression();
     }, 30_000);
     return () => clearInterval(timer);
-  }, [autoRefresh, fetchBoard]);
+  }, [autoRefresh, fetchBoard, fetchProgression]);
 
   const topThree = data && page === 1 ? data.entries.slice(0, 3) : [];
 
@@ -354,9 +430,18 @@ export function LeaderboardPage() {
           </Card>
         )}
 
+        {data && (
+          <Card style={{ marginTop: '40px' }}>
+            <div className="dl-label" style={{ marginBottom: '12px' }}>
+              SCORE PROGRESSION (TOP 10)
+            </div>
+            <ProgressionChart series={progression?.series ?? []} />
+          </Card>
+        )}
+
         {/* Category Statistics & Recent Solves Feed */}
         {data && (
-          <div className="dl-grid dl-grid-2" style={{ marginTop: '40px' }}>
+          <div className="dl-grid dl-grid-2" style={{ marginTop: '24px' }}>
             <Card>
               <div className="dl-label" style={{ marginBottom: '12px' }}>
                 CATEGORY BREAKDOWN

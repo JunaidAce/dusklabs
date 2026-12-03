@@ -70,8 +70,8 @@ Work through it top-to-bottom. Test each item before moving on.
 ## 6. Proper CTF Product Improvements (recommended)
 
 - [x] **Challenge catalog UX** - solved badges, solve counts, category filter chips/dropdown, hide-solved toggle, sort. (API: `isSolved`, `hideSolved`; Web: `ChallengesCatalogPage.tsx`)
-- [ ] **Solve feed / first blood timeline** - public recent solves and first bloods.
-- [ ] **Score progression graph** - top N teams/users over time.
+- [x] **Solve feed / first blood timeline** - recent solves feed on leaderboard (existing) with first-blood/points.
+- [x] **Score progression graph** - top 10 score progression over time on leaderboard (global + competition, freeze-aware).
 - [x] **Editable pages/CMS** - admin-editable Rules/FAQ/About/custom pages (`SitePage` model, public/admin API, Admin Pages CMS UI, SafeMarkdown rendering with fallback).
 - [ ] **Challenge import/export** - admin backup/import/export (careful with flag secrets).
 - [ ] **Team management polish** - captain transfer, invites, roster lock messaging.
@@ -102,4 +102,5 @@ Work through it top-to-bottom. Test each item before moving on.
 - [x] Admin/bootstrap hardening: `admin:create`, `admin:promote`, `admin:list`, `admin:delete` scripts added and tested.
 - [x] Challenge catalog UX: solved badges, solve counts, category chips, hide-solved toggle (`apps/api/src/modules/challenges/*`, `apps/web/src/pages/ChallengesCatalogPage.tsx`).
 - [x] Editable pages/CMS: `SitePage` model + public/admin API + Admin Pages CMS + Rules/About/FAQ render CMS markdown with fallback.
+- [x] Leaderboard progression + solve feed: top-10 score progression chart and recent solves/first-blood feed on leaderboard.
 - [ ] Not yet deployed publicly; ops/infrastructure items above still required.
