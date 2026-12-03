@@ -26,7 +26,7 @@ describe('Phase 4 Step 4.2 — Competition Lifecycle State Machine, Scheduler, B
 
   async function createUser(ctx: Awaited<ReturnType<typeof buildApp>>, tag: string, roleName?: string) {
     const username = `lc_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'LifecycleStrongPassword!123';
     const reg = await ctx.app.inject({
       method: 'POST',
@@ -109,7 +109,7 @@ describe('Phase 4 Step 4.2 — Competition Lifecycle State Machine, Scheduler, B
           initialPoints: 100,
           competitionId: compId,
           categoryIds: [webCat.id],
-          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'DUSK{lc_ok}' },
+          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'STRAW{lc_ok}' },
         },
       });
       const chalId = chalRes.json().challenge.id as string;
@@ -210,7 +210,7 @@ describe('Phase 4 Step 4.2 — Competition Lifecycle State Machine, Scheduler, B
         method: 'POST',
         url: `/api/v1/challenges/${chalId}/submit`,
         headers: { cookie: player.cookie, 'x-csrf-token': player.csrf },
-        payload: { flag: 'DUSK{lc_ok}' },
+        payload: { flag: 'STRAW{lc_ok}' },
       });
       expect(pausedSubmit.statusCode).toBe(403);
       expect(pausedSubmit.json().error.code).toBe('COMPETITION_NOT_LIVE');
@@ -228,7 +228,7 @@ describe('Phase 4 Step 4.2 — Competition Lifecycle State Machine, Scheduler, B
         method: 'POST',
         url: `/api/v1/challenges/${chalId}/submit`,
         headers: { cookie: player.cookie, 'x-csrf-token': player.csrf },
-        payload: { flag: 'DUSK{lc_ok}' },
+        payload: { flag: 'STRAW{lc_ok}' },
       });
       expect(liveSubmit.statusCode).toBe(200);
 

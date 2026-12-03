@@ -27,7 +27,7 @@ describe('Phase 3 Step 3.7 — Live Leaderboards, Tie-Breaking, Category Stats &
 
   async function createUser(ctx: Awaited<ReturnType<typeof buildApp>>, tag: string, roleName?: string) {
     const username = `lb_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'LeaderboardStrongPass!123';
     const reg = await ctx.app.inject({
       method: 'POST',
@@ -147,7 +147,7 @@ describe('Phase 3 Step 3.7 — Live Leaderboards, Tie-Breaking, Category Stats &
           initialPoints: 100,
           competitionId: comp.id,
           categoryIds: [webCat.id],
-          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'DUSK{lb_pub}' },
+          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'STRAW{lb_pub}' },
         },
       });
       const pubId = pubChal.json().challenge.id as string;
@@ -178,14 +178,14 @@ describe('Phase 3 Step 3.7 — Live Leaderboards, Tie-Breaking, Category Stats &
         method: 'POST',
         url: `/api/v1/challenges/${pubId}/submit`,
         headers: { cookie: p1.cookie, 'x-csrf-token': p1.csrf },
-        payload: { flag: 'DUSK{lb_pub}' },
+        payload: { flag: 'STRAW{lb_pub}' },
       });
       await new Promise((r) => setTimeout(r, 20));
       await ctx.app.inject({
         method: 'POST',
         url: `/api/v1/challenges/${pubId}/submit`,
         headers: { cookie: p2.cookie, 'x-csrf-token': p2.csrf },
-        payload: { flag: 'DUSK{lb_pub}' },
+        payload: { flag: 'STRAW{lb_pub}' },
       });
 
       // Competition TEAM leaderboard with pagination limit=1 & currentUserEntry for p2
@@ -213,8 +213,8 @@ describe('Phase 3 Step 3.7 — Live Leaderboards, Tie-Breaking, Category Stats &
       // Recent solves never expose emails, flags, or unpublished challenge titles
       const serialized = JSON.stringify(body);
       expect(serialized).not.toContain('Secret Unpublished Challenge');
-      expect(serialized).not.toContain('DUSK{lb_pub}');
-      expect(serialized).not.toContain('@dusklabs.local');
+      expect(serialized).not.toContain('STRAW{lb_pub}');
+      expect(serialized).not.toContain('@strawlabs.local');
 
       // Global individual leaderboard matches
       const globalInd = await ctx.app.inject({

@@ -26,7 +26,7 @@ describe('Phase 4 Step 4.3 — Competition Registration, Eligibility, Cancellati
 
   async function createUser(ctx: Awaited<ReturnType<typeof buildApp>>, tag: string, roleName?: string) {
     const username = `rg_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'RegStrongPassword!123';
     const reg = await ctx.app.inject({
       method: 'POST',

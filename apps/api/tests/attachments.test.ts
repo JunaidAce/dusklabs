@@ -16,7 +16,7 @@ function cookieOf(res: { headers: Record<string, unknown> }): string {
 }
 
 function buildMultipart(filename: string, content: Buffer, contentType = 'application/octet-stream') {
-  const boundary = '----DuskLabsBoundary778899';
+  const boundary = '----StrawLabsBoundary778899';
   const head = Buffer.from(
     `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${filename}"\r\nContent-Type: ${contentType}\r\n\r\n`,
   );
@@ -81,7 +81,7 @@ function createZipBuffer(entries: Array<{ name: string; data: Buffer; deflate?: 
 describe('Phase 3 Step 3.3 — Rust Attachment Integration & Fallback Security', () => {
   const prisma = new PrismaClient();
   const suffix = Date.now().toString(36);
-  const tempVault = fs.mkdtempSync(path.join(os.tmpdir(), 'dusklabs-vault-'));
+  const tempVault = fs.mkdtempSync(path.join(os.tmpdir(), 'strawlabs-vault-'));
 
   let mockMode: 'OK' | 'MALFORMED_RESPONSE' | 'SERVER_ERROR' = 'OK';
   let mockServer: http.Server;
@@ -93,7 +93,7 @@ describe('Phase 3 Step 3.3 — Rust Attachment Integration & Fallback Security',
 
   async function createUser(ctx: Awaited<ReturnType<typeof buildApp>>, tag: string, roleName?: string) {
     const username = `att_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'AttachStrongPassword!123';
     const reg = await ctx.app.inject({
       method: 'POST',
@@ -218,7 +218,7 @@ describe('Phase 3 Step 3.3 — Rust Attachment Integration & Fallback Security',
           points: 100,
           initialPoints: 100,
           categoryIds: [webCat.id],
-          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'DUSK{att_test}' },
+          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'STRAW{att_test}' },
         },
       });
       const chalId = chalRes.json().challenge.id as string;
@@ -367,7 +367,7 @@ describe('Phase 3 Step 3.3 — Rust Attachment Integration & Fallback Security',
           points: 100,
           initialPoints: 100,
           categoryIds: [webCat.id],
-          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'DUSK{fb}' },
+          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'STRAW{fb}' },
         },
       });
       const chalId = chalRes.json().challenge.id as string;

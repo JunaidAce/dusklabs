@@ -5,7 +5,7 @@ import { ConflictError } from '../../utils/errors.js';
 import type { AuditService } from '../audit/audit.service.js';
 
 export const DEFAULT_PLATFORM_SETTINGS = {
-  platformName: 'DuskLabs',
+  platformName: 'StrawLabs',
   tagline: 'Where Curiosity Meets Exploitation',
   registrationEnabled: true,
   registrationCode: null as string | null,

@@ -1,13 +1,13 @@
-# DuskLabs
+# StrawLabs
 
-DuskLabs is a Capture The Flag (CTF) competition platform built as a TypeScript monorepo. It includes a React/Vite web frontend, a Fastify API backend, Prisma database schemas (PostgreSQL primary, SQLite evaluation fallback), and an optional Rust attachment-processing microservice.
+StrawLabs is a Capture The Flag (CTF) competition platform built as a TypeScript monorepo. It includes a React/Vite web frontend, a Fastify API backend, Prisma database schemas (PostgreSQL primary, SQLite evaluation fallback), and an optional Rust attachment-processing microservice.
 
 ## Tech Stack
 
 - **Web:** React 18, Vite, TypeScript, React Router
 - **API:** Fastify, TypeScript, Prisma
 - **Database:** PostgreSQL (production/default schema) or SQLite (local/academic evaluation)
-- **Shared:** `@dusklabs/shared` workspace for shared schemas/types
+- **Shared:** `@strawlabs/shared` workspace for shared schemas/types
 - **Optional service:** Rust attachment processor (`services/rust`) with TypeScript fallback support
 
 ## Repository Structure
@@ -35,7 +35,7 @@ DuskLabs is a Capture The Flag (CTF) competition platform built as a TypeScript 
 
 ## Quick Start (Local Development, SQLite)
 
-Run commands from the repository root: `D:\openCboy\dusklabs` (or your clone path).
+Run commands from the repository root: `D:\openCboy\strawlabs` (or your clone path).
 
 ### 1) Install dependencies
 

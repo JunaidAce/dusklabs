@@ -1,4 +1,4 @@
-import { submitFlagSchema } from '@dusklabs/shared';
+import { submitFlagSchema } from '@strawlabs/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { SESSION_COOKIE_NAME } from '../../middleware/auth.js';

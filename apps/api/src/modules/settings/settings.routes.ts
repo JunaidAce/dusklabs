@@ -1,4 +1,4 @@
-import { updatePlatformSettingsSchema } from '@dusklabs/shared';
+import { updatePlatformSettingsSchema } from '@strawlabs/shared';
 import type { FastifyInstance } from 'fastify';
 import { toAdminSettingsView, type PlatformSettingsService } from './settings.service.js';
 

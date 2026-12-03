@@ -1,7 +1,7 @@
 # RECONSTRUCTION_ISSUES.md
 
-DuskLabs CTF Platform — Stage 2 (reconstruction) issue ledger.
-Source: `D:\openCboy\DuskLabs CTF Platform Development` (Google AI Studio chat export, 81 chunks, 337 code blocks).
+StrawLabs CTF Platform — Stage 2 (reconstruction) issue ledger.
+Source: `D:\openCboy\StrawLabs CTF Platform Development` (Google AI Studio chat export, 81 chunks, 337 code blocks).
 
 ## Status legend
 
@@ -94,7 +94,7 @@ Source: `D:\openCboy\DuskLabs CTF Platform Development` (Google AI Studio chat e
 
 ## STAGE 4 — changes applied during build/repair (2026-11-18)
 
-All item numbers refer to the ledger above. Stage 4 fixes are listed in `dusklabs-recon/analysis/STAGE4_REPORT.md` with root cause + verification. Summary of source changes:
+All item numbers refer to the ledger above. Stage 4 fixes are listed in `strawlabs-recon/analysis/STAGE4_REPORT.md` with root cause + verification. Summary of source changes:
 
 1. **HIGH — `packages/shared/src/enums.ts`**: added `'achievement:manage'` to `PermissionKeys`; granted to `PLATFORM_ADMIN` and `COMPETITION_ORGANIZER` (SUPER_ADMIN inherits via `[...PermissionKeys]`), per c56 §3.1. Seed re-run picks it up.
 2. **`packages/shared/src/schemas.ts`** rebuilt from source blocks (Stage 2 concatenation had merged block boundaries mid-line and omitted `import { z }`); later blocks win; disk-only c56/c68/c74 schemas retained. Also restored c35 block 195 (`updateCompetitionSchema`, `assignOrganizerSchema`, timezone/dynamic policy validation — `target=None` in the Stage 2 index caused it to be skipped) and c35 block 194 (`DynamicScoringPolicies` enum).

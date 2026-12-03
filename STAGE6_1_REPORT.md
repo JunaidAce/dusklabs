@@ -1,14 +1,14 @@
-# DuskLabs — Stage 6.1: Prisma and Test Environment Fixes (Investigation & Approved Verification)
+# StrawLabs — Stage 6.1: Prisma and Test Environment Fixes (Investigation & Approved Verification)
 
 **Date:** 2026-11-19  
-**Repository:** `JunaidAce/dusklabs` (`main`)  
-**Local path:** `D:\openCboy\dusklabs`  
-**Mode:** Investigation completed, then approved corrective actions executed (verified DuskLabs dev process stop for Prisma lock; both Prisma generations retried). No application functionality modified, no Prisma schema provider changed, no migrations/seed/reset run, no production database accessed or modified, no production env config modified, no secrets printed, no unrelated MCP/tooling processes terminated.
+**Repository:** `JunaidAce/strawlabs` (`main`)  
+**Local path:** `D:\openCboy\strawlabs`  
+**Mode:** Investigation completed, then approved corrective actions executed (verified StrawLabs dev process stop for Prisma lock; both Prisma generations retried). No application functionality modified, no Prisma schema provider changed, no migrations/seed/reset run, no production database accessed or modified, no production env config modified, no secrets printed, no unrelated MCP/tooling processes terminated.
 
 ## 1) Scope and constraints observed
 - Stage 6 results (from `STAGE6_VERIFICATION_REPORT.md`): shared/API/web builds and typechecks passed; Prisma generation failed with Windows `EPERM` (query engine DLL locked); API tests failed (23/23 files, 40 skipped) with Prisma datasource validation errors.
 - This stage required: identify processes locking Prisma engine, exact Prisma generation cause, test env/datasource incompatibility cause, intended DB for API tests (PostgreSQL vs SQLite), propose smallest safe corrections, and re-run Prisma generation/API tests only after approval for required changes.
-- **User approval applied:** (1) stop only verified DuskLabs dev processes locking Prisma engine DLL (recheck PIDs before stopping), (2) retry both SQLite and PostgreSQL Prisma Client generation, (3) API tests Option A (PostgreSQL, matching production schema) without modifying provider/app DB behavior, (4) no production DB/migrations/resets/seeds, (5) if disposable PostgreSQL DB unavailable mark API tests **BLOCKED** with exact prerequisite and do not invent a `DATABASE_URL`.
+- **User approval applied:** (1) stop only verified StrawLabs dev processes locking Prisma engine DLL (recheck PIDs before stopping), (2) retry both SQLite and PostgreSQL Prisma Client generation, (3) API tests Option A (PostgreSQL, matching production schema) without modifying provider/app DB behavior, (4) no production DB/migrations/resets/seeds, (5) if disposable PostgreSQL DB unavailable mark API tests **BLOCKED** with exact prerequisite and do not invent a `DATABASE_URL`.
 
 ## 2) Investigation commands executed (key diagnostics)
 
@@ -24,23 +24,23 @@
 ## 3) Root cause — Prisma Client generation failure (Windows EPERM)
 
 **Observed error (both `db:generate:sqlite` and `db:generate:pg`, Stage 6):**  
-`EPERM: operation not permitted, rename 'D:\openCboy\dusklabs\node_modules\.prisma\client\query_engine-windows.dll.node.tmp*' -> 'D:\openCboy\dusklabs\node_modules\.prisma\client\query_engine-windows.dll.node'`
+`EPERM: operation not permitted, rename 'D:\openCboy\strawlabs\node_modules\.prisma\client\query_engine-windows.dll.node.tmp*' -> 'D:\openCboy\strawlabs\node_modules\.prisma\client\query_engine-windows.dll.node'`
 
-**Exact cause:** Prisma `generate` produced a temporary query engine binary but could not replace the existing `query_engine-windows.dll.node` because the file was locked by running DuskLabs dev processes.
+**Exact cause:** Prisma `generate` produced a temporary query engine binary but could not replace the existing `query_engine-windows.dll.node` because the file was locked by running StrawLabs dev processes.
 
 **Relevant locking processes (investigation, pre-stop):**
-- **Web dev server (listening):** PID **7452** — `node ... vite/bin/vite.js` (port **5173**, LISTEN), `D:\openCboy\dusklabs` workspace.
-- **API dev/watcher chain (verified DuskLabs):** PIDs **3380, 12204, 11588, 3192, 15392, 3856** (`npm run dev:api` / `@dusklabs/api dev` / `tsx watch src/server.ts` from `D:\openCboy\dusklabs`).
-- **Web dev wrapper chain (verified DuskLabs):** PIDs **15976, 6048** (`npm run dev:web` / `@dusklabs/web dev`).
+- **Web dev server (listening):** PID **7452** — `node ... vite/bin/vite.js` (port **5173**, LISTEN), `D:\openCboy\strawlabs` workspace.
+- **API dev/watcher chain (verified StrawLabs):** PIDs **3380, 12204, 11588, 3192, 15392, 3856** (`npm run dev:api` / `@strawlabs/api dev` / `tsx watch src/server.ts` from `D:\openCboy\strawlabs`).
+- **Web dev wrapper chain (verified StrawLabs):** PIDs **15976, 6048** (`npm run dev:web` / `@strawlabs/web dev`).
 - **Not present at recheck:** no process listening on port **4000** (earlier PID 18012 was not running at recheck time).
 
 **Must not kill (unrelated, preserved):** MCP/tooling node processes (PIDs **14800, 10080, 12756**, `ctf-tools-mcp-server.mjs`) — not terminated.
 
 **Approved stop (rechecked immediately before action):**
-- Rechecked ports/processes: only **5173** listening (PID 7452). Enumerated `node.exe` command lines; selected only verified DuskLabs dev processes in `D:\openCboy\dusklabs` (dev:api/dev:web/tsx watch/vite). MCP processes excluded.
+- Rechecked ports/processes: only **5173** listening (PID 7452). Enumerated `node.exe` command lines; selected only verified StrawLabs dev processes in `D:\openCboy\strawlabs` (dev:api/dev:web/tsx watch/vite). MCP processes excluded.
 - **Stopped (force):** PIDs **3380, 12204, 11588, 3192, 15392, 3856, 15976, 6048, 7452** — all reported stopped.
-- **Post-stop verification:** ports 4000/5173 not listening; no remaining `node.exe` processes with `D:\openCboy\dusklabs`/dusklabs dev command lines detected; MCP processes **14800, 10080, 12756** still running.
-- **Note:** background dev shells previously started in-session later reported exit (code 1) with historical logs showing API had auto-restarted during earlier file changes/prisma generation attempts; final recheck confirmed no dusklabs dev processes remained before generation re-runs.
+- **Post-stop verification:** ports 4000/5173 not listening; no remaining `node.exe` processes with `D:\openCboy\strawlabs`/strawlabs dev command lines detected; MCP processes **14800, 10080, 12756** still running.
+- **Note:** background dev shells previously started in-session later reported exit (code 1) with historical logs showing API had auto-restarted during earlier file changes/prisma generation attempts; final recheck confirmed no strawlabs dev processes remained before generation re-runs.
 
 ## 4) Root cause — API test datasource URL incompatibility
 
@@ -83,7 +83,7 @@ Impact: 23/23 test files failed (40 tests skipped) during setup/hooks/connect/qu
 
 ## 7) Approved corrections executed
 
-1. **Prisma engine lock (approved):** rechecked PIDs/ports, stopped only verified DuskLabs dev processes (`3380,12204,11588,3192,15392,3856,15976,6048,7452`) after confirmation they belonged to `D:\openCboy\dusklabs` dev:api/dev:web/tsx/vite; verified no dusklabs dev processes/ports 4000,5173 remained; MCP processes preserved.
+1. **Prisma engine lock (approved):** rechecked PIDs/ports, stopped only verified StrawLabs dev processes (`3380,12204,11588,3192,15392,3856,15976,6048,7452`) after confirmation they belonged to `D:\openCboy\strawlabs` dev:api/dev:web/tsx/vite; verified no strawlabs dev processes/ports 4000,5173 remained; MCP processes preserved.
 2. **Prisma Client generation (approved):** retried both SQLite and PostgreSQL generation successfully (see §8). Because both targets share `node_modules/@prisma/client`, PG generation was run again last to leave the active client aligned with **PostgreSQL/production schema** for Option A.
 3. **API tests (approved Option A, PostgreSQL):** not run; **BLOCKED** due to unavailable verified disposable PostgreSQL database/prerequisites (see §8, §10). No `DATABASE_URL` invented.
 
@@ -93,7 +93,7 @@ Impact: 23/23 test files failed (40 tests skipped) during setup/hooks/connect/qu
 
 | Check | Command | Result | Exit code | Actual output (key) |
 |---|---|---:|---:|---|
-| SQLite schema sync + generate (retry) | `npm.cmd run db:generate:sqlite` | PASS | 0 | `db:sync:sqlite` -> `Synced SQLite schema -> D:\openCboy\dusklabs\apps\api\prisma\schema.sqlite.prisma`. `prisma generate --schema=apps/api/prisma/schema.sqlite.prisma` -> `✔ Generated Prisma Client (v5.22.0) to .\node_modules\@prisma\client in 324ms`. |
+| SQLite schema sync + generate (retry) | `npm.cmd run db:generate:sqlite` | PASS | 0 | `db:sync:sqlite` -> `Synced SQLite schema -> D:\openCboy\strawlabs\apps\api\prisma\schema.sqlite.prisma`. `prisma generate --schema=apps/api/prisma/schema.sqlite.prisma` -> `✔ Generated Prisma Client (v5.22.0) to .\node_modules\@prisma\client in 324ms`. |
 | PostgreSQL schema generate (retry) | `npm.cmd run db:generate:pg` | PASS | 0 | `prisma generate --schema=apps/api/prisma/schema.prisma` -> `✔ Generated Prisma Client (v5.22.0) to .\node_modules\@prisma\client in 328ms`. |
 | PostgreSQL schema generate (re-run last for Option A active client) | `npm.cmd run db:generate:pg` | PASS | 0 | `✔ Generated Prisma Client (v5.22.0) to .\node_modules\@prisma\client in 354ms`. Verified generated `node_modules/.prisma/client/schema.prisma` datasource provider: **`postgresql`** (lines inspected: `provider = "prisma-client-js"`, `provider = "postgresql"`). |
 
@@ -109,7 +109,7 @@ Impact: 23/23 test files failed (40 tests skipped) during setup/hooks/connect/qu
 
 | Item | Result |
 |---|---|
-| Root cause: Prisma generation failure | **Identified and resolved (environmental):** Windows `EPERM` due to file lock held by verified DuskLabs dev processes (API/web/tsx/vite). Relevant processes rechecked and stopped; unrelated MCP processes preserved. |
+| Root cause: Prisma generation failure | **Identified and resolved (environmental):** Windows `EPERM` due to file lock held by verified StrawLabs dev processes (API/web/tsx/vite). Relevant processes rechecked and stopped; unrelated MCP processes preserved. |
 | Prisma generation re-run (SQLite) | **PASS** (exit 0). Sync + generate succeeded. |
 | Prisma generation re-run (PostgreSQL) | **PASS** (exit 0). Generate succeeded; active client verified as PostgreSQL provider for Option A. |
 | Root cause: test datasource incompatibility | **Identified:** runtime validation against PostgreSQL `apps/api/prisma/schema.prisma` incompatible with SQLite `file:` `DATABASE_URL` (investigation). Option A requires PostgreSQL datasource/client alignment. |
@@ -122,6 +122,6 @@ Impact: 23/23 test files failed (40 tests skipped) during setup/hooks/connect/qu
 - **API automated tests (Option A) BLOCKED:** requires a reachable disposable/non-production PostgreSQL database with schema provisioned to `apps/api/prisma/schema.prisma` and a test-run `DATABASE_URL` (exact prerequisite in §8.2). Tests not executed/passed.
 - **PostgreSQL production readiness:** reachable production DB, migration/provisioning strategy, correct `DATABASE_URL`/secrets, and compatible generated client must be verified in a safe/prod-appropriate environment (not done here).
 - **Attachment inspection runtime path:** Rust service vs `ALLOW_TS_ATTACHMENT_FALLBACK` remains an operational/security verification item (unchanged).
-- **Dev servers:** verified DuskLabs dev processes were stopped to unlock Prisma generation; restart `dev:api`/`dev:web` intentionally if local development is needed.
+- **Dev servers:** verified StrawLabs dev processes were stopped to unlock Prisma generation; restart `dev:api`/`dev:web` intentionally if local development is needed.
 
 **Status:** Approved actions completed (process stop + both Prisma generations successful). API tests remain **BLOCKED** pending disposable PostgreSQL prerequisite. **Stage 7 not started.**

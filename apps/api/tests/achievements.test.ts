@@ -28,7 +28,7 @@ describe('Phase 4 Step 4.6 — Achievements, Milestones, Team Champion, Snapshot
 
   async function createUser(ctx: Awaited<ReturnType<typeof buildApp>>, tag: string, roleName?: string) {
     const username = `ach_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'AchieveStrongPassword!123';
     const reg = await ctx.app.inject({
       method: 'POST',
@@ -119,7 +119,7 @@ describe('Phase 4 Step 4.6 — Achievements, Milestones, Team Champion, Snapshot
             points: 100,
             initialPoints: 100,
             categoryIds: [webCat.id],
-            flagConfig: { flagType: 'STATIC_EXACT', flagValue: `DUSK{ach_${i}}` },
+            flagConfig: { flagType: 'STATIC_EXACT', flagValue: `STRAW{ach_${i}}` },
           },
         });
         chalIds.push(res.json().challenge.id as string);
@@ -131,7 +131,7 @@ describe('Phase 4 Step 4.6 — Achievements, Milestones, Team Champion, Snapshot
         method: 'POST',
         url: `/api/v1/challenges/${chalIds[0]}/submit`,
         headers: { cookie: p1.cookie, 'x-csrf-token': p1.csrf },
-        payload: { flag: 'DUSK{wrong}' },
+        payload: { flag: 'STRAW{wrong}' },
       });
       const afterWrong = await ctx.app.inject({
         method: 'GET',
@@ -147,7 +147,7 @@ describe('Phase 4 Step 4.6 — Achievements, Milestones, Team Champion, Snapshot
             method: 'POST',
             url: `/api/v1/challenges/${chalIds[0]}/submit`,
             headers: { cookie: p1.cookie, 'x-csrf-token': p1.csrf },
-            payload: { flag: 'DUSK{ach_1}' },
+            payload: { flag: 'STRAW{ach_1}' },
           }),
         ),
       );
@@ -158,7 +158,7 @@ describe('Phase 4 Step 4.6 — Achievements, Milestones, Team Champion, Snapshot
           method: 'POST',
           url: `/api/v1/challenges/${chalIds[i]}/submit`,
           headers: { cookie: p1.cookie, 'x-csrf-token': p1.csrf },
-          payload: { flag: `DUSK{ach_${i + 1}}` },
+          payload: { flag: `STRAW{ach_${i + 1}}` },
         });
       }
 
@@ -286,7 +286,7 @@ describe('Phase 4 Step 4.6 — Achievements, Milestones, Team Champion, Snapshot
           initialPoints: 300,
           competitionId: comp.id,
           categoryIds: [cryptoCat.id],
-          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'DUSK{team_champ}' },
+          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'STRAW{team_champ}' },
         },
       });
       const chalId = cRes.json().challenge.id as string;
@@ -297,7 +297,7 @@ describe('Phase 4 Step 4.6 — Achievements, Milestones, Team Champion, Snapshot
         method: 'POST',
         url: `/api/v1/challenges/${chalId}/submit`,
         headers: { cookie: cap.cookie, 'x-csrf-token': cap.csrf },
-        payload: { flag: 'DUSK{team_champ}' },
+        payload: { flag: 'STRAW{team_champ}' },
       });
       const midChamp = await prisma.userAchievement.count({
         where: { competitionId: comp.id, achievement: { code: 'COMPETITION_CHAMPION' } },

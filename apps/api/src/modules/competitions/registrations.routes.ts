@@ -1,4 +1,4 @@
-import { manageRegistrationSchema, teamRegistrationSchema } from '@dusklabs/shared';
+import { manageRegistrationSchema, teamRegistrationSchema } from '@strawlabs/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { RegistrationsService } from './registrations.service.js';

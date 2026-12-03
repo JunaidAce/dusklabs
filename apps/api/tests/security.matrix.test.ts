@@ -27,7 +27,7 @@ describe('Phase 6 — Consolidated OWASP ASVS Security & Reliability Matrix', ()
 
   async function createUser(ctx: Awaited<ReturnType<typeof buildApp>>, tag: string, roleName?: string) {
     const username = `sec_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'SecMatrixStrongPass!123';
     const reg = await ctx.app.inject({
       method: 'POST',
@@ -170,8 +170,8 @@ describe('Phase 6 — Consolidated OWASP ASVS Security & Reliability Matrix', ()
         ],
       });
 
-      const secretFlag1 = 'DUSK{never_leak_before_start}';
-      const secretFlag2 = 'DUSK{never_leak_after_end}';
+      const secretFlag1 = 'STRAW{never_leak_before_start}';
+      const secretFlag2 = 'STRAW{never_leak_after_end}';
 
       const c1 = await ctx.app.inject({
         method: 'POST',

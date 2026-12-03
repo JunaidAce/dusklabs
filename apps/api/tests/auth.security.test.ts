@@ -37,7 +37,7 @@ describe('Auth, Session, CSRF, RBAC & Rate-Limit Security', () => {
   });
 
   it('registers user, verifies email, logs in with HttpOnly cookie, and never exposes passwordHash', async () => {
-    const email = `p1_${suffix}@dusklabs.local`;
+    const email = `p1_${suffix}@strawlabs.local`;
     const username = `player1_${suffix}`;
     const password = 'CorrectHorseBatteryStaple!99';
 
@@ -111,7 +111,7 @@ describe('Auth, Session, CSRF, RBAC & Rate-Limit Security', () => {
   });
 
   it('enforces RBAC on administrative endpoints and blocks participant escalation', async () => {
-    const email = `rbac_${suffix}@dusklabs.local`;
+    const email = `rbac_${suffix}@strawlabs.local`;
     const username = `rbac_${suffix}`;
     const password = 'StrongPassword#2025!Secure';
 
@@ -152,7 +152,7 @@ describe('Auth, Session, CSRF, RBAC & Rate-Limit Security', () => {
   });
 
   it('locks account after 5 consecutive failed logins and supports password reset session revocation', async () => {
-    const email = `lock_${suffix}@dusklabs.local`;
+    const email = `lock_${suffix}@strawlabs.local`;
     const username = `lock_${suffix}`;
     const password = 'InitialPassword!12345';
 

@@ -25,7 +25,7 @@ describe('Phase 5 Step 5.4 — Audit Log Filtering, Pagination, Redaction & Immu
 
   async function createUser(ctx: Awaited<ReturnType<typeof buildApp>>, tag: string, roleName?: string) {
     const username = `al_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'AuditStrongPassword!123';
     const reg = await ctx.app.inject({
       method: 'POST',
@@ -93,7 +93,7 @@ describe('Phase 5 Step 5.4 — Audit Log Filtering, Pagination, Redaction & Immu
         action: `SCORE_DISPUTE_TEST_${suffix.toUpperCase()}`,
         entityType: 'ScoreTransaction',
         entityId: `ent_${suffix}`,
-        previousValues: { points: 100, flagValue: 'DUSK{should_never_appear}' },
+        previousValues: { points: 100, flagValue: 'STRAW{should_never_appear}' },
         newValues: { points: 150, nested: { passwordHash: 'secret-hash', sessionToken: 'tok-123' } },
         metadata: { reason: 'Audit redaction test', apiKey: 'sk-live-secret' },
         correlationId: `corr-${suffix}`,
@@ -131,7 +131,7 @@ describe('Phase 5 Step 5.4 — Audit Log Filtering, Pagination, Redaction & Immu
       expect(log.newValues.nested.passwordHash).toBe('[REDACTED]');
       expect(log.newValues.nested.sessionToken).toBe('[REDACTED]');
       expect(log.metadata.apiKey).toBe('[REDACTED]');
-      expect(JSON.stringify(log)).not.toContain('DUSK{should_never_appear}');
+      expect(JSON.stringify(log)).not.toContain('STRAW{should_never_appear}');
       expect(JSON.stringify(log)).not.toContain('sk-live-secret');
 
       // 5. Detail endpoint respects RBAC & returns redacted record

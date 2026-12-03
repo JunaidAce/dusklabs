@@ -342,7 +342,7 @@ export function ChallengeDetailPage() {
             ) : (
               <form onSubmit={handleSubmitFlag}>
                 <Input
-                  label="ENTER FLAG (E.G. DUSK{...})"
+                  label="ENTER FLAG (E.G. STRAW{...})"
                   value={flagInput}
                   onChange={(e) => setFlagInput(e.target.value)}
                   required

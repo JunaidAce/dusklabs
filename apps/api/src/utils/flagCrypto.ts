@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { FlagType } from '@dusklabs/shared';
+import type { FlagType } from '@strawlabs/shared';
 import { constantTimeEqual } from './crypto.js';
 
 export interface FlagCryptoConfig {
@@ -81,7 +81,7 @@ export function buildStoredFlagRecord(
     };
   }
 
-  const pattern = input.dynamicPattern?.trim() || 'DUSK{{{TOKEN}}}';
+  const pattern = input.dynamicPattern?.trim() || 'STRAW{{{TOKEN}}}';
   const seed = `${input.flagValue}:${crypto.randomBytes(16).toString('hex')}`;
   return {
     flagType: input.flagType,

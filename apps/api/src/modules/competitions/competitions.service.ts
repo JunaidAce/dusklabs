@@ -1,4 +1,4 @@
-import type { CompetitionStatus, RoleName } from '@dusklabs/shared';
+import type { CompetitionStatus, RoleName } from '@strawlabs/shared';
 import type { PrismaClient } from '@prisma/client';
 import type { AuthenticatedContext } from '../../middleware/auth.js';
 import {

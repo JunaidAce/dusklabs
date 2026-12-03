@@ -4,7 +4,7 @@ import {
   createCompetitionSchema,
   transitionCompetitionSchema,
   updateCompetitionSchema,
-} from '@dusklabs/shared';
+} from '@strawlabs/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { CompetitionsService } from './competitions.service.js';

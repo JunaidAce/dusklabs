@@ -27,7 +27,7 @@ describe('Phase 3 Step 3.6 — Scoring Engine (Static, Dynamic Decay, First Bloo
 
   async function createUser(ctx: Awaited<ReturnType<typeof buildApp>>, tag: string, roleName?: string) {
     const username = `sc_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'ScoringStrongPassword!123';
     const reg = await ctx.app.inject({
       method: 'POST',
@@ -99,7 +99,7 @@ describe('Phase 3 Step 3.6 — Scoring Engine (Static, Dynamic Decay, First Bloo
         });
       }
 
-      const flag = 'DUSK{dynamic_scoring_fb}';
+      const flag = 'STRAW{dynamic_scoring_fb}';
       const cRes = await ctx.app.inject({
         method: 'POST',
         url: '/api/v1/challenges',

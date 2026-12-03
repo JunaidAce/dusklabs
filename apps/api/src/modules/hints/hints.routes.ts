@@ -2,7 +2,7 @@ import {
   createHintSchema,
   reorderHintsSchema,
   updateHintSchema,
-} from '@dusklabs/shared';
+} from '@strawlabs/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { HintsService } from './hints.service.js';

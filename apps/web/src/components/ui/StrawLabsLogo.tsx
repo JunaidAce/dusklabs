@@ -1,7 +1,7 @@
 import React from 'react';
-import './DuskLabsLogo.css';
+import './StrawLabsLogo.css';
 
-export function DuskLabsMark({ size = 56, className = '' }: { size?: number; className?: string }) {
+export function StrawLabsMark({ size = 56, className = '' }: { size?: number; className?: string }) {
   return (
     <svg
       width={size}
@@ -38,7 +38,7 @@ export function DuskLabsMark({ size = 56, className = '' }: { size?: number; cla
   );
 }
 
-export function DuskLabsLogo({
+export function StrawLabsLogo({
   size = 28,
   stacked = false,
   className = '',
@@ -49,9 +49,9 @@ export function DuskLabsLogo({
 }) {
   return (
     <span className={`dl-logo ${stacked ? 'dl-logo-stacked' : 'dl-logo-inline'} ${className}`.trim()}>
-      <DuskLabsMark size={size} />
-      <span className="dl-logo-wordmark" aria-label="DuskLabs">
-        <span className="dl-wordmark-dusk">Dusk</span>
+      <StrawLabsMark size={size} />
+      <span className="dl-logo-wordmark" aria-label="StrawLabs">
+        <span className="dl-wordmark-straw">Straw</span>
         <span className="dl-wordmark-labs">Labs</span>
       </span>
     </span>

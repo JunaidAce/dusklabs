@@ -25,7 +25,7 @@ describe('Phase 4 Step 4.1 — Competition CRUD, Timezones, Visibility & Multi-O
 
   async function createUser(ctx: Awaited<ReturnType<typeof buildApp>>, tag: string, roleName?: string) {
     const username = `cp_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'CompStrongPassword!123';
     const reg = await ctx.app.inject({
       method: 'POST',
@@ -108,7 +108,7 @@ describe('Phase 4 Step 4.1 — Competition CRUD, Timezones, Visibility & Multi-O
         headers: { cookie: org1.cookie, 'x-csrf-token': org1.csrf },
         payload: {
           slug: `autumn-ctf-${suffix}`,
-          title: 'DuskLabs Autumn Open',
+          title: 'StrawLabs Autumn Open',
           description: 'University cybersecurity competition covering Jeopardy domains.',
           rules: 'No flag sharing or infrastructure tampering.',
           timezone: 'America/New_York',

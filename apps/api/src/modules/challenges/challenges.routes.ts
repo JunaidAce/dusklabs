@@ -7,7 +7,7 @@ import {
   transitionChallengeSchema,
   updateCategorySchema,
   updateChallengeSchema,
-} from '@dusklabs/shared';
+} from '@strawlabs/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { ForbiddenError } from '../../utils/errors.js';

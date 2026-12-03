@@ -16,8 +16,8 @@ export function RulesPage() {
       num: '02',
       title: 'PLATFORM SCOPE & INFRASTRUCTURE',
       items: [
-        'All DuskLabs challenges use the static Jeopardy downloadable-artifact format. Solve challenges locally on your own workstation.',
-        'Do not run automated scanners, denial-of-service traffic, or exploitation payloads against DuskLabs web servers, APIs, or other participants.',
+        'All StrawLabs challenges use the static Jeopardy downloadable-artifact format. Solve challenges locally on your own workstation.',
+        'Do not run automated scanners, denial-of-service traffic, or exploitation payloads against StrawLabs web servers, APIs, or other participants.',
         'If you discover a platform vulnerability, submit a report via the Contact page under Security Disclosure.',
       ],
     },

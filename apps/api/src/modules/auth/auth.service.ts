@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client';
 import { timingSafeEqual } from 'node:crypto';
-import type { RoleName } from '@dusklabs/shared';
+import type { RoleName } from '@strawlabs/shared';
 import type { AuditService } from '../audit/audit.service.js';
 import type { PlatformSettingsService } from '../settings/settings.service.js';
 import {

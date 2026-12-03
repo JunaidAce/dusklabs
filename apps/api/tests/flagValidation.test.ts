@@ -28,7 +28,7 @@ describe('Phase 3 Step 3.4 — Flag Validation Engine, Concurrency & Security', 
 
   async function createUser(ctx: Awaited<ReturnType<typeof buildApp>>, tag: string, roleName?: string) {
     const username = `fv_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'FlagValStrongPassword!123';
     const reg = await ctx.app.inject({
       method: 'POST',
@@ -70,7 +70,7 @@ describe('Phase 3 Step 3.4 — Flag Validation Engine, Concurrency & Security', 
       const webCat = await prisma.category.findUniqueOrThrow({ where: { slug: 'web-exploitation' } });
 
       // 1. Static exact challenge with maxAttempts = 2
-      const exactFlag = 'DUSK{Exact_Flag_Value_1}';
+      const exactFlag = 'STRAW{Exact_Flag_Value_1}';
       const c1 = await ctx.app.inject({
         method: 'POST',
         url: '/api/v1/challenges',
@@ -106,7 +106,7 @@ describe('Phase 3 Step 3.4 — Flag Validation Engine, Concurrency & Security', 
         method: 'POST',
         url: `/api/v1/challenges/fv-exact-${suffix}/submit`,
         headers: { cookie: p1.cookie, 'x-csrf-token': p1.csrf },
-        payload: { flag: 'DUSK{wrong1}' },
+        payload: { flag: 'STRAW{wrong1}' },
       });
       expect(wrong1.statusCode).toBe(200);
       expect(wrong1.json().correct).toBe(false);
@@ -116,7 +116,7 @@ describe('Phase 3 Step 3.4 — Flag Validation Engine, Concurrency & Security', 
         method: 'POST',
         url: `/api/v1/challenges/${c1Id}/submit`,
         headers: { cookie: p1.cookie, 'x-csrf-token': p1.csrf },
-        payload: { flag: 'DUSK{wrong2}' },
+        payload: { flag: 'STRAW{wrong2}' },
       });
       expect(wrong2.json().remainingAttempts).toBe(0);
 
@@ -167,7 +167,7 @@ describe('Phase 3 Step 3.4 — Flag Validation Engine, Concurrency & Security', 
           points: 120,
           initialPoints: 120,
           categoryIds: [webCat.id],
-          flagConfig: { flagType: 'STATIC_CASE_INSENSITIVE', flagValue: 'DUSK{MixedCaseFlag}' },
+          flagConfig: { flagType: 'STATIC_CASE_INSENSITIVE', flagValue: 'STRAW{MixedCaseFlag}' },
         },
       });
       const c2Id = c2.json().challenge.id as string;
@@ -177,7 +177,7 @@ describe('Phase 3 Step 3.4 — Flag Validation Engine, Concurrency & Security', 
         method: 'POST',
         url: `/api/v1/challenges/${c2Id}/submit`,
         headers: { cookie: p2.cookie, 'x-csrf-token': p2.csrf },
-        payload: { flag: 'dusk{mixedcaseflag}' },
+        payload: { flag: 'straw{mixedcaseflag}' },
       });
       expect(ciSubmit.statusCode).toBe(200);
       expect(ciSubmit.json().correct).toBe(true);
@@ -249,7 +249,7 @@ describe('Phase 3 Step 3.4 — Flag Validation Engine, Concurrency & Security', 
           flagConfig: {
             flagType: 'DYNAMIC_HMAC_PATTERN',
             flagValue: 'team-seed-xyz',
-            dynamicPattern: 'DUSK{team_{{TOKEN}}}',
+            dynamicPattern: 'STRAW{team_{{TOKEN}}}',
           },
         },
       });
@@ -336,7 +336,7 @@ describe('Phase 3 Step 3.4 — Flag Validation Engine, Concurrency & Security', 
           points: 100,
           initialPoints: 100,
           categoryIds: [webCat.id],
-          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'DUSK{rl_target}' },
+          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'STRAW{rl_target}' },
         },
       });
       const cid = cRes.json().challenge.id as string;

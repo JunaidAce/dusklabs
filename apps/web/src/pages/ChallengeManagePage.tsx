@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Difficulties, FlagTypes } from '@dusklabs/shared';
+import { Difficulties, FlagTypes } from '@strawlabs/shared';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -48,7 +48,7 @@ export function ChallengeManagePage() {
   const [tagsText, setTagsText] = useState('');
   const [flagType, setFlagType] = useState<(typeof FlagTypes)[number]>('STATIC_EXACT');
   const [flagValue, setFlagValue] = useState('');
-  const [dynamicPattern, setDynamicPattern] = useState('DUSK{{{TOKEN}}}');
+  const [dynamicPattern, setDynamicPattern] = useState('STRAW{{{TOKEN}}}');
   const [busy, setBusy] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 

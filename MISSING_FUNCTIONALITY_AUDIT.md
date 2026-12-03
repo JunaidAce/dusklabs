@@ -1,8 +1,8 @@
-# DuskLabs Missing Functionality & Impact Audit
+# StrawLabs Missing Functionality & Impact Audit
 
 **Audit mode:** Read-only source inspection. No dependencies were installed; no build, tests, database commands, migrations, or runtime services were executed. No source files were changed. This report is the only requested repository addition.
 
-**Repository state inspected:** `JunaidAce/dusklabs`, `main`, commit `db3b423e47f1ce758373832f0a1431730d5473d7` (2026-11-19).
+**Repository state inspected:** `JunaidAce/strawlabs`, `main`, commit `db3b423e47f1ce758373832f0a1431730d5473d7` (2026-11-19).
 
 ## Executive summary
 
@@ -108,7 +108,7 @@ The repository’s `RECONSTRUCTION_ISSUES.md` explicitly marks these seven files
 
 ### Authentication and authorization
 
-- Auth uses an HTTP-only `dusklabs_sid` cookie; session tokens are hashed in storage. The web auth context calls `/api/v1/auth/me` and retains the returned CSRF token for writes.
+- Auth uses an HTTP-only `strawlabs_sid` cookie; session tokens are hashed in storage. The web auth context calls `/api/v1/auth/me` and retains the returned CSRF token for writes.
 - API middleware loads active, non-expired sessions, roles, and permissions; state-changing protected routes require CSRF validation and route-specific permission checks.
 - The frontend `ProtectedRoute` only checks signed-in status. API authorization remains the enforcement boundary, so hiding/omitting admin pages is not itself an authorization control.
 - Roles include `SUPER_ADMIN`, `PLATFORM_ADMIN`, `COMPETITION_ORGANIZER`, `CHALLENGE_AUTHOR`, `MODERATOR`, `TEAM_CAPTAIN`, and `PARTICIPANT`; shared permission mappings and seeded role assignments are present.
@@ -145,7 +145,7 @@ The repository’s `RECONSTRUCTION_ISSUES.md` explicitly marks these seven files
 
 ## Overall answers
 
-1. **Can DuskLabs currently run?** The source layout provides separate frontend/API development entry points and no identified reported issue blocks those entry points. Whether it actually runs is **unverified**: no dependencies, build, typecheck, API tests, database, or runtime service were exercised. It requires compatible installed dependencies, generated Prisma Client, valid environment secrets, a reachable database with the schema provisioned, and separate Rust service provisioning if Rust inspection is required.
+1. **Can StrawLabs currently run?** The source layout provides separate frontend/API development entry points and no identified reported issue blocks those entry points. Whether it actually runs is **unverified**: no dependencies, build, typecheck, API tests, database, or runtime service were exercised. It requires compatible installed dependencies, generated Prisma Client, valid environment secrets, a reachable database with the schema provisioned, and separate Rust service provisioning if Rust inspection is required.
 2. **Which features actually work?** Static source inspection shows implemented/wired public pages and API paths for authentication, teams, challenges, submissions/flag verification, hints, scoring, competition browsing/registration/lifecycle APIs, leaderboards, announcements publishing/reading, notifications and attachments. This is source-level presence, not a claim of runtime-tested operation.
 3. **Which features are broken or incomplete?** The dedicated `/admin/competitions` console and `/admin/moderation` console are absent; the dashboard competition link has no destination route. Those pages’ backend operations are present. Organizer announcement publishing and navbar unread badge are present in the inspected revision. Announcement edit/delete controls in the competition page are not evident. Rust compilation/integration and seven derived-file behavioral equivalence remain unverified.
 4. **What must be fixed/verified before deployment?** Provide and verify a reproducible PostgreSQL schema migration/provisioning process (no migration history is checked in); replace placeholder secrets and validate production environment configuration; run the API/web production builds and typechecks plus relevant regression tests; confirm Prisma generation and a fresh database setup; compile and integration-test the Rust service if it is required, or deliberately configure/test the TypeScript fallback. Restore/implement admin consoles before launch if competition or moderation administration must be available through the web UI.

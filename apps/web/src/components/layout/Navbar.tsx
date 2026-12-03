@@ -60,9 +60,9 @@ export function Navbar() {
             <span>MENU</span>
           </button>
 
-          <Link to="/" className="dl-brand" aria-label="DuskLabs Home">
+          <Link to="/" className="dl-brand" aria-label="StrawLabs Home">
             <span>
-              DUSK<span className="dl-brand-accent">LABS</span>
+              STRAW<span className="dl-brand-accent">LABS</span>
             </span>
           </Link>
 

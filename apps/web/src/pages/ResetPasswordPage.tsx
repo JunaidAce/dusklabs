@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { resetPasswordSchema } from '@dusklabs/shared';
+import { resetPasswordSchema } from '@strawlabs/shared';
 import { Button, LinkButton } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';

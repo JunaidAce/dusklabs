@@ -50,7 +50,7 @@ export function LandingPage() {
         if (active) setOverview(data);
       })
       .catch(() => {
-        if (active) setError('Unable to reach DuskLabs API telemetry.');
+        if (active) setError('Unable to reach StrawLabs API telemetry.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -80,7 +80,7 @@ export function LandingPage() {
         <div className="dl-container dl-landing-hero-inner">
           <div className="dl-landing-hero-copy">
             <h1 className="dl-landing-hero-title">
-              DUSK<span className="dl-brand-accent">LABS</span>
+              STRAW<span className="dl-brand-accent">LABS</span>
             </h1>
 
             <p className="dl-landing-lede">

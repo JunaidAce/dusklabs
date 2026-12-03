@@ -29,10 +29,10 @@ export function AboutPage() {
             <span className="dl-label">PLATFORM ARCHITECTURE &amp; MISSION</span>
           </div>
           <h1 className="dl-display-2" style={{ maxWidth: '900px', marginBottom: '24px' }}>
-            ABOUT DUSKLABS
+            ABOUT STRAWLABS
           </h1>
           <p style={{ maxWidth: '720px', color: 'var(--text-smoke)', fontSize: '18px', margin: 0 }}>
-            DuskLabs is an independent Jeopardy-style Capture The Flag platform built from the ground
+            StrawLabs is an independent Jeopardy-style Capture The Flag platform built from the ground
             up for Secure Software Development. Every challenge artifact, flag verification, hint penalty,
             and leaderboard ranking is computed deterministically server-side with strict isolation and
             auditability.

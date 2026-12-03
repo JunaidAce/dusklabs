@@ -1,7 +1,7 @@
 // AUTO-GENERATED FOR ACADEMIC SQLITE EVALUATION — DO NOT EDIT DIRECTLY
 // Source: apps/api/prisma/schema.prisma
 
-// DuskLabs Prisma schema — reconstructed from AI Studio chat (Phase 2.2 base + Phase 3.x–5.4 model-level merges)
+// StrawLabs Prisma schema — reconstructed from AI Studio chat (Phase 2.2 base + Phase 3.x–5.4 model-level merges)
 // Provenance: chunk 8 (base) merged with chunks 17, 20, 23, 26, 29, 32, 35, 38, 53, 56, 62, 68, 71, 74.
 // PostgreSQL is the production provider; apps/api/scripts/sync-sqlite-schema.ts derives the SQLite variant.
 
@@ -712,7 +712,7 @@ model AuditLog {
 
 model PlatformSettings {
   id                               String   @id @default("default")
-  platformName                     String   @default("DuskLabs")
+  platformName                     String   @default("StrawLabs")
   tagline                          String   @default("Where Curiosity Meets Exploitation")
   registrationEnabled              Boolean  @default(true)
   registrationCode                 String?

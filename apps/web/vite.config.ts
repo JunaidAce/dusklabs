@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@dusklabs/shared': path.resolve(__dirname, '../../packages/shared/src/index.ts'),
+      '@strawlabs/shared': path.resolve(__dirname, '../../packages/shared/src/index.ts'),
     },
   },
   server: {

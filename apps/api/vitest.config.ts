@@ -7,7 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   resolve: {
     alias: {
-      '@dusklabs/shared': path.resolve(__dirname, '../../packages/shared/src/index.ts'),
+      '@strawlabs/shared': path.resolve(__dirname, '../../packages/shared/src/index.ts'),
     },
   },
   test: {

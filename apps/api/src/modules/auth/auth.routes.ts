@@ -3,7 +3,7 @@ import {
   loginSchema,
   registerSchema,
   resetPasswordSchema,
-} from '@dusklabs/shared';
+} from '@strawlabs/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { SESSION_COOKIE_NAME } from '../../middleware/auth.js';

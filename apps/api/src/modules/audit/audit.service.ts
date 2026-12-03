@@ -1,4 +1,4 @@
-import type { AuditCategory, RoleName } from '@dusklabs/shared';
+import type { AuditCategory, RoleName } from '@strawlabs/shared';
 import type { PrismaClient } from '@prisma/client';
 import type { AuthenticatedContext } from '../../middleware/auth.js';
 import { NotFoundError } from '../../utils/errors.js';

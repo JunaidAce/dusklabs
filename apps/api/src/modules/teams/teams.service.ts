@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client';
-import type { RoleName } from '@dusklabs/shared';
+import type { RoleName } from '@strawlabs/shared';
 import type { AuditService } from '../audit/audit.service.js';
 import type { PlatformSettingsService } from '../settings/settings.service.js';
 import { generateOpaqueToken, sha256Hex } from '../../utils/crypto.js';

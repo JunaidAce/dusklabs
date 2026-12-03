@@ -2,7 +2,7 @@ import {
   createAchievementSchema,
   updateAchievementSchema,
   updatePrivacySchema,
-} from '@dusklabs/shared';
+} from '@strawlabs/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { AchievementsService } from './achievements.service.js';

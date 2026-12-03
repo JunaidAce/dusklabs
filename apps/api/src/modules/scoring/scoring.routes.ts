@@ -1,4 +1,4 @@
-import { adjustScoreSchema } from '@dusklabs/shared';
+import { adjustScoreSchema } from '@strawlabs/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { ScoringService } from './scoring.service.js';

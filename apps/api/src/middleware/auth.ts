@@ -1,10 +1,10 @@
-import type { PermissionKey, RoleName } from '@dusklabs/shared';
+import type { PermissionKey, RoleName } from '@strawlabs/shared';
 import type { PrismaClient } from '@prisma/client';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { constantTimeEqual, sha256Hex } from '../utils/crypto.js';
 import { ForbiddenError, UnauthorizedError } from '../utils/errors.js';
 
-export const SESSION_COOKIE_NAME = 'dusklabs_sid';
+export const SESSION_COOKIE_NAME = 'strawlabs_sid';
 const SESSION_IDLE_MS = 2 * 60 * 60 * 1000; // 2 hours
 
 export interface AuthenticatedContext {

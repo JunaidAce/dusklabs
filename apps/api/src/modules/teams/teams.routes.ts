@@ -6,7 +6,7 @@ import {
   respondInvitationSchema,
   transferCaptainSchema,
   updateTeamSchema,
-} from '@dusklabs/shared';
+} from '@strawlabs/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { TeamsService } from './teams.service.js';

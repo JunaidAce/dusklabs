@@ -27,7 +27,7 @@ describe('Phase 3 Step 3.1 — Teams, Invitations, Requests & Competition Constr
 
   async function registerAndLogin(tag: string) {
     const username = `tm_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'TeamStrongPassword!123';
     const reg = await appCtx.app.inject({
       method: 'POST',

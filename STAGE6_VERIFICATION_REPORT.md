@@ -1,8 +1,8 @@
-# DuskLabs Stage 6 — Build & Runtime Verification Report
+# StrawLabs Stage 6 — Build & Runtime Verification Report
 
 **Verification date:** 2026-11-19  
-**Repository:** `JunaidAce/dusklabs` (`main`)  
-**Local path:** `D:\openCboy\dusklabs`  
+**Repository:** `JunaidAce/strawlabs` (`main`)  
+**Local path:** `D:\openCboy\strawlabs`  
 **Scope:** Pulled latest from GitHub, ran requested builds/typechecks/tests/Prisma generation checks, and recorded actual results. No source/config files were modified except this report; no `.env` was modified; no migrations/seed/reset commands were run; no credentials were used/disclosed.
 
 ## 1) Repository sync (pulled fresh)
@@ -44,8 +44,8 @@
 
 | Check | Command | Result | Exit code | Actual output / notes |
 |---|---|---:|---:|---|
-| SQLite schema sync + generate | `npm.cmd run db:generate:sqlite` | FAIL | 1 | `db:sync:sqlite` succeeded: `Synced SQLite schema -> D:\openCboy\dusklabs\apps\api\prisma\schema.sqlite.prisma`. `prisma generate --schema=apps/api/prisma/schema.sqlite.prisma` then failed: `EPERM: operation not permitted, rename 'D:\openCboy\dusklabs\node_modules\.prisma\client\query_engine-windows.dll.node.tmp17436' -> 'D:\openCboy\dusklabs\node_modules\.prisma\client\query_engine-windows.dll.node'`. |
-| PostgreSQL schema generate | `npm.cmd run db:generate:pg` | FAIL | 1 | `prisma generate --schema=apps/api/prisma/schema.prisma` failed: `EPERM: operation not permitted, rename 'D:\openCboy\dusklabs\node_modules\.prisma\client\query_engine-windows.dll.node.tmp696' -> 'D:\openCboy\dusklabs\node_modules\.prisma\client\query_engine-windows.dll.node'`. |
+| SQLite schema sync + generate | `npm.cmd run db:generate:sqlite` | FAIL | 1 | `db:sync:sqlite` succeeded: `Synced SQLite schema -> D:\openCboy\strawlabs\apps\api\prisma\schema.sqlite.prisma`. `prisma generate --schema=apps/api/prisma/schema.sqlite.prisma` then failed: `EPERM: operation not permitted, rename 'D:\openCboy\strawlabs\node_modules\.prisma\client\query_engine-windows.dll.node.tmp17436' -> 'D:\openCboy\strawlabs\node_modules\.prisma\client\query_engine-windows.dll.node'`. |
+| PostgreSQL schema generate | `npm.cmd run db:generate:pg` | FAIL | 1 | `prisma generate --schema=apps/api/prisma/schema.prisma` failed: `EPERM: operation not permitted, rename 'D:\openCboy\strawlabs\node_modules\.prisma\client\query_engine-windows.dll.node.tmp696' -> 'D:\openCboy\strawlabs\node_modules\.prisma\client\query_engine-windows.dll.node'`. |
 
 **Likely cause (observed):** the Prisma query engine DLL in `node_modules/.prisma/client/` was locked by running dev processes at the time of generation (API server listening on port 4000, PID 18012; Vite dev server listening on port 5173, PID 7452, and related node processes). Generation was not retried with services stopped.
 

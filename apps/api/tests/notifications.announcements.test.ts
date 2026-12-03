@@ -25,7 +25,7 @@ describe('Phase 4 Step 4.5 — Announcements Authorization, Notifications Persis
 
   async function createUser(ctx: Awaited<ReturnType<typeof buildApp>>, tag: string, roleName?: string) {
     const username = `nt_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'NotifyStrongPassword!123';
     const reg = await ctx.app.inject({
       method: 'POST',

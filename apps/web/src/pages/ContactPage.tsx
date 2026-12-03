@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ContactCategories, createContactInquirySchema } from '@dusklabs/shared';
+import { ContactCategories, createContactInquirySchema } from '@strawlabs/shared';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
@@ -101,7 +101,7 @@ export function ContactPage() {
       <div className="dl-container">
         <div className="dl-label">SUPPORT &amp; SECURITY DISCLOSURE</div>
         <h1 className="dl-display-2" style={{ marginBottom: '24px' }}>
-          CONTACT DUSKLABS
+          CONTACT STRAWLABS
         </h1>
 
         {serverError && <StatusBanner kind="error" message={serverError} />}

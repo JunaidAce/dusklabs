@@ -1,4 +1,4 @@
-# DuskLabs Rust Services Workspace
+# StrawLabs Rust Services Workspace
 
 Selective high-performance services complementing the Node.js/TypeScript backend.
 Auth, RBAC, Prisma persistence, flag validation, and scoring remain in TypeScript.

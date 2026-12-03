@@ -24,7 +24,7 @@ describe('Phase 5 Step 5.2 — User, Role, Suspension, Ban & Session Security', 
 
   async function createUser(ctx: Awaited<ReturnType<typeof buildApp>>, tag: string, roleName?: string) {
     const username = `au_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'AdminUserStrongPass!123';
     const reg = await ctx.app.inject({
       method: 'POST',

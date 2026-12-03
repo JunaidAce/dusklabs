@@ -36,7 +36,7 @@ describe('Relational Schema & Constraint Compatibility', () => {
       data: {
         username: `test_${suffix}`,
         displayName: 'Test User',
-        email: `test_${suffix}@dusklabs.local`,
+        email: `test_${suffix}@strawlabs.local`,
         passwordHash: 'placeholder-hash',
       },
     });

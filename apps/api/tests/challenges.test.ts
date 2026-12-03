@@ -28,7 +28,7 @@ describe('Phase 3 Step 3.2 — Challenge Management, Lifecycle, Competition Acce
 
   async function createUserWithRole(tag: string, roleName?: string) {
     const username = `ch_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'ChallengeStrongPass!123';
     const reg = await appCtx.app.inject({
       method: 'POST',
@@ -133,11 +133,11 @@ describe('Phase 3 Step 3.2 — Challenge Management, Lifecycle, Competition Acce
       method: 'PUT',
       url: `/api/v1/challenges/${challengeId}/flag`,
       headers: { cookie: author2.cookie, 'x-csrf-token': author2.csrf },
-      payload: { flagType: 'STATIC_EXACT', flagValue: 'DUSK{stolen_flag}' },
+      payload: { flagType: 'STATIC_EXACT', flagValue: 'STRAW{stolen_flag}' },
     });
     expect(idorFlag.statusCode).toBe(403);
 
-    const secretFlag = 'DUSK{sqli_static_flag_2025}';
+    const secretFlag = 'STRAW{sqli_static_flag_2025}';
     const setFlag = await appCtx.app.inject({
       method: 'PUT',
       url: `/api/v1/challenges/${challengeId}/flag`,
@@ -251,7 +251,7 @@ describe('Phase 3 Step 3.2 — Challenge Management, Lifecycle, Competition Acce
         flagConfig: {
           flagType: 'DYNAMIC_HMAC_PATTERN',
           flagValue: 'master-seed-material',
-          dynamicPattern: 'DUSK{dyn_{{TOKEN}}}',
+          dynamicPattern: 'STRAW{dyn_{{TOKEN}}}',
         },
       },
     });

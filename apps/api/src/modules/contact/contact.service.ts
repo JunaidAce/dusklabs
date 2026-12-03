@@ -1,4 +1,4 @@
-import type { ContactCategory, ContactStatus } from '@dusklabs/shared';
+import type { ContactCategory, ContactStatus } from '@strawlabs/shared';
 import type { PrismaClient } from '@prisma/client';
 import { sha256Hex } from '../../utils/crypto.js';
 import { BadRequestError, ForbiddenError, NotFoundError } from '../../utils/errors.js';

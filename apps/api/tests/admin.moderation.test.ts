@@ -25,7 +25,7 @@ describe('Phase 5 Step 5.3 — Submission Inspector, Disputes, Reports, ContactI
 
   async function createUser(ctx: Awaited<ReturnType<typeof buildApp>>, tag: string, roleName?: string) {
     const username = `md_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'ModStrongPassword!123';
     const reg = await ctx.app.inject({
       method: 'POST',
@@ -88,7 +88,7 @@ describe('Phase 5 Step 5.3 — Submission Inspector, Disputes, Reports, ContactI
           points: 100,
           initialPoints: 100,
           categoryIds: [cat.id],
-          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'DUSK{secret_mod_flag}' },
+          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'STRAW{secret_mod_flag}' },
         },
       });
       const chalId = cRes.json().challenge.id as string;
@@ -100,7 +100,7 @@ describe('Phase 5 Step 5.3 — Submission Inspector, Disputes, Reports, ContactI
           method: 'POST',
           url: `/api/v1/challenges/${chalId}/submit`,
           headers: { cookie: p1.cookie, 'x-csrf-token': p1.csrf },
-          payload: { flag: `DUSK{bad_${i}}` },
+          payload: { flag: `STRAW{bad_${i}}` },
         });
       }
 
@@ -120,7 +120,7 @@ describe('Phase 5 Step 5.3 — Submission Inspector, Disputes, Reports, ContactI
       });
       expect(subList.statusCode).toBe(200);
       expect(subList.json().submissions.length).toBeGreaterThanOrEqual(5);
-      expect(JSON.stringify(subList.json())).not.toContain('DUSK{secret_mod_flag}');
+      expect(JSON.stringify(subList.json())).not.toContain('STRAW{secret_mod_flag}');
 
       const firstSubId = subList.json().submissions[0].id as string;
 

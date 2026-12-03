@@ -1,4 +1,4 @@
-import type { ChallengeStatus, FlagType, RoleName } from '@dusklabs/shared';
+import type { ChallengeStatus, FlagType, RoleName } from '@strawlabs/shared';
 import type { PrismaClient } from '@prisma/client';
 import type { AuthenticatedContext } from '../../middleware/auth.js';
 import type { AuditService } from '../audit/audit.service.js';

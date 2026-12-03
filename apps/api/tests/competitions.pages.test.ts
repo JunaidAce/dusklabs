@@ -40,7 +40,7 @@ describe('Phase 4 Step 4.4 — Competition Listing Phase Filters & Announcements
       const reg = await ctx.app.inject({
         method: 'POST',
         url: '/api/v1/auth/register',
-        payload: { username, displayName: 'Page Org', email: `${username}@dusklabs.local`, password: 'PageStrongPassword!123' },
+        payload: { username, displayName: 'Page Org', email: `${username}@strawlabs.local`, password: 'PageStrongPassword!123' },
       });
       const orgId = reg.json().user.id as string;
       cleanupUsers.push(orgId);

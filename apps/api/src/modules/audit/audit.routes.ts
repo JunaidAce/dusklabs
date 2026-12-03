@@ -1,4 +1,4 @@
-import { auditQuerySchema } from '@dusklabs/shared';
+import { auditQuerySchema } from '@strawlabs/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { AuditService } from './audit.service.js';

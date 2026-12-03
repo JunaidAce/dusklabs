@@ -32,7 +32,7 @@ describe('Phase 5 Step 5.1 — Admin Dashboard Overview RBAC & Real Telemetry', 
     accountStatus: 'ACTIVE' | 'SUSPENDED' = 'ACTIVE',
   ) {
     const username = `ao_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'AdminOvStrongPassword!123';
     const reg = await ctx.app.inject({
       method: 'POST',
@@ -142,7 +142,7 @@ describe('Phase 5 Step 5.1 — Admin Dashboard Overview RBAC & Real Telemetry', 
           points: 100,
           initialPoints: 100,
           categoryIds: [cat.id],
-          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'DUSK{ao_ok}' },
+          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'STRAW{ao_ok}' },
         },
       });
       const chalId = chalRes.json().challenge.id as string;
@@ -153,13 +153,13 @@ describe('Phase 5 Step 5.1 — Admin Dashboard Overview RBAC & Real Telemetry', 
         method: 'POST',
         url: `/api/v1/challenges/${chalId}/submit`,
         headers: { cookie: participant.cookie, 'x-csrf-token': participant.csrf },
-        payload: { flag: 'DUSK{wrong}' },
+        payload: { flag: 'STRAW{wrong}' },
       });
       await ctx.app.inject({
         method: 'POST',
         url: `/api/v1/challenges/${chalId}/submit`,
         headers: { cookie: participant.cookie, 'x-csrf-token': participant.csrf },
-        payload: { flag: 'DUSK{ao_ok}' },
+        payload: { flag: 'STRAW{ao_ok}' },
       });
 
       await prisma.report.create({
@@ -195,7 +195,7 @@ describe('Phase 5 Step 5.1 — Admin Dashboard Overview RBAC & Real Telemetry', 
       // Secrecy check: zero password hashes or expected flag leaked
       const raw = JSON.stringify(body);
       expect(raw).not.toContain('passwordHash');
-      expect(raw).not.toContain('DUSK{ao_ok}');
+      expect(raw).not.toContain('STRAW{ao_ok}');
     } finally {
       await ctx.app.close();
     }

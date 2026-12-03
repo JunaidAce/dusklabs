@@ -17,7 +17,7 @@ export function Footer() {
           }}
         >
           <div>
-            <div style={{ letterSpacing: '2px', textTransform: 'uppercase' }}>DUSKLABS</div>
+            <div style={{ letterSpacing: '2px', textTransform: 'uppercase' }}>STRAWLABS</div>
             <div className="dl-label">WHERE CURIOSITY MEETS EXPLOITATION</div>
           </div>
 

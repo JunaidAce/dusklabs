@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AccountStatuses, RoleNames } from '@dusklabs/shared';
+import { AccountStatuses, RoleNames } from '@strawlabs/shared';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';

@@ -1,4 +1,4 @@
-import type { RoleName } from '@dusklabs/shared';
+import type { RoleName } from '@strawlabs/shared';
 import type { PrismaClient } from '@prisma/client';
 import type { AuthenticatedContext } from '../../middleware/auth.js';
 import { buildRfc4180Csv, sanitizeCsvFilename } from '../../utils/csv.js';

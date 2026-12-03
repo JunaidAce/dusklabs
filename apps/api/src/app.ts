@@ -147,7 +147,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
 
   app.get('/api/v1/health', async () => {
     await prisma.$queryRaw`SELECT 1`;
-    return { status: 'ok', service: 'dusklabs-api' };
+    return { status: 'ok', service: 'strawlabs-api' };
   });
 
   registerAuthRoutes(app, {

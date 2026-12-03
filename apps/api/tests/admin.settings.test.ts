@@ -24,7 +24,7 @@ describe('Phase 5 Step 5.6 — Platform Settings RBAC, Enforcement & Audit Trail
 
   async function createUser(ctx: Awaited<ReturnType<typeof buildApp>>, tag: string, roleName?: string) {
     const username = `st_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'SettingsStrongPass!123';
     const reg = await ctx.app.inject({
       method: 'POST',
@@ -89,7 +89,7 @@ describe('Phase 5 Step 5.6 — Platform Settings RBAC, Enforcement & Audit Trail
         headers: { cookie: superAdmin.cookie },
       });
       expect(getOk.statusCode).toBe(200);
-      expect(getOk.json().settings.platformName).toBe('DuskLabs');
+      expect(getOk.json().settings.platformName).toBe('StrawLabs');
 
       const patchOk = await ctx.app.inject({
         method: 'PATCH',
@@ -129,7 +129,7 @@ describe('Phase 5 Step 5.6 — Platform Settings RBAC, Enforcement & Audit Trail
         payload: {
           username: `blk_${suffix}`,
           displayName: 'Blocked',
-          email: `blk_${suffix}@dusklabs.local`,
+          email: `blk_${suffix}@strawlabs.local`,
           password: 'BlockedPassword!123',
         },
       });

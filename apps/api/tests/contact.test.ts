@@ -25,7 +25,7 @@ describe('Phase 4 Step 4.7 — Contact Inquiries, Validation, Rate Limiting & RB
 
   async function createUser(ctx: Awaited<ReturnType<typeof buildApp>>, tag: string, roleName?: string) {
     const username = `ct_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'ContactStrongPassword!123';
     const reg = await ctx.app.inject({
       method: 'POST',
@@ -122,7 +122,7 @@ describe('Phase 4 Step 4.7 — Contact Inquiries, Validation, Rate Limiting & RB
         headers: { cookie: player.cookie },
         payload: {
           name: 'Player One',
-          email: 'player@dusklabs.local',
+          email: 'player@strawlabs.local',
           category: 'COMPETITION',
           subject: 'Team Size Clarification',
           message: 'Can university guests register in team mode competitions?',

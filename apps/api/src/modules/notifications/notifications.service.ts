@@ -1,4 +1,4 @@
-import type { NotificationType } from '@dusklabs/shared';
+import type { NotificationType } from '@strawlabs/shared';
 import type { PrismaClient } from '@prisma/client';
 import { ForbiddenError, NotFoundError } from '../../utils/errors.js';
 import type { EmailNotificationAdapter } from './emailAdapter.js';
@@ -70,7 +70,7 @@ export class NotificationsService {
         await this.emailAdapter
           .send({
             to: u.email,
-            subject: `[DuskLabs] ${params.title}`,
+            subject: `[StrawLabs] ${params.title}`,
             textBody: params.message,
           })
           .catch((err) => this.logError(err, 'Email notification adapter error'));

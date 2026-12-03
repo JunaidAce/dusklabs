@@ -4,7 +4,7 @@ import {
   ROLE_PERMISSION_MAP,
   RoleNames,
   type RoleName,
-} from '@dusklabs/shared';
+} from '@strawlabs/shared';
 
 const prisma = new PrismaClient();
 
@@ -32,7 +32,7 @@ const CATEGORIES = [
 
 const ACHIEVEMENTS = [
   { code: 'FIRST_BLOOD', name: 'First Blood', description: 'First valid solve of any challenge', ruleType: 'FIRST_BLOOD', threshold: 1, tier: 'GOLD', iconKey: 'HEX_BLOOD' },
-  { code: 'FIRST_SOLVE', name: 'First Solve', description: 'Solve your first challenge on DuskLabs', ruleType: 'TOTAL_SOLVES', threshold: 1, tier: 'BRONZE', iconKey: 'HEX_SPARK' },
+  { code: 'FIRST_SOLVE', name: 'First Solve', description: 'Solve your first challenge on StrawLabs', ruleType: 'TOTAL_SOLVES', threshold: 1, tier: 'BRONZE', iconKey: 'HEX_SPARK' },
   { code: 'FIVE_SOLVES', name: 'Five Solves', description: 'Solve 5 distinct challenges', ruleType: 'TOTAL_SOLVES', threshold: 5, tier: 'BRONZE', iconKey: 'HEX_CORE' },
   { code: 'TEN_SOLVES', name: 'Ten Solves', description: 'Solve 10 distinct challenges', ruleType: 'TOTAL_SOLVES', threshold: 10, tier: 'SILVER', iconKey: 'HEX_CORE' },
   { code: 'TWENTY_FIVE_SOLVES', name: 'Quarter Century', description: 'Solve 25 distinct challenges', ruleType: 'TOTAL_SOLVES', threshold: 25, tier: 'SILVER', iconKey: 'HEX_SHIELD' },
@@ -41,7 +41,7 @@ const ACHIEVEMENTS = [
   { code: 'WEB_SPECIALIST', name: 'Web Specialist', description: 'Solve 3 Web Exploitation challenges', ruleType: 'CATEGORY_SOLVES:web-exploitation', threshold: 3, tier: 'SILVER', iconKey: 'HEX_WEB' },
   { code: 'CRYPTO_EXPLORER', name: 'Cryptography Explorer', description: 'Solve 3 Cryptography challenges', ruleType: 'CATEGORY_SOLVES:cryptography', threshold: 3, tier: 'SILVER', iconKey: 'HEX_CRYPTO' },
   { code: 'FORENSICS_INVESTIGATOR', name: 'Forensics Investigator', description: 'Solve 3 Digital Forensics challenges', ruleType: 'CATEGORY_SOLVES:digital-forensics', threshold: 3, tier: 'SILVER', iconKey: 'HEX_FORENSICS' },
-  { code: 'COMPETITION_PARTICIPANT', name: 'Competition Participant', description: 'Participate in a DuskLabs competition', ruleType: 'COMPETITION_PARTICIPATION', threshold: 1, tier: 'BRONZE', iconKey: 'HEX_COMP' },
+  { code: 'COMPETITION_PARTICIPANT', name: 'Competition Participant', description: 'Participate in a StrawLabs competition', ruleType: 'COMPETITION_PARTICIPATION', threshold: 1, tier: 'BRONZE', iconKey: 'HEX_COMP' },
   { code: 'COMPETITION_CHAMPION', name: 'Competition Champion', description: 'Finish Rank #1 in a completed competition', ruleType: 'COMPETITION_CHAMPION', threshold: 1, tier: 'APEX', iconKey: 'HEX_CROWN' },
 ];
 

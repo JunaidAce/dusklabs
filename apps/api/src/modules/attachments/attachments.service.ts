@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
-import type { RoleName } from '@dusklabs/shared';
+import type { RoleName } from '@strawlabs/shared';
 import type { PrismaClient } from '@prisma/client';
 import {
   inspectAttachmentWithRust,

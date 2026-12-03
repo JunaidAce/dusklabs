@@ -447,7 +447,7 @@ export function CompetitionDetailPage({ initialTab = 'overview' }: { initialTab?
                 {!user ? (
                   <div>
                     <p style={{ color: 'var(--text-ash)', marginTop: 0 }}>
-                      Sign in with a DuskLabs operator account to view eligibility and register.
+                      Sign in with a StrawLabs operator account to view eligibility and register.
                     </p>
                     <LinkButton to="/login" variant="gold">
                       SIGN IN TO REGISTER

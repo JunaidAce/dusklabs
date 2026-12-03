@@ -1,13 +1,13 @@
 # RECONSTRUCTION_LOG.md
 
-DuskLabs CTF Platform — reconstruction from Google AI Studio chat export.
+StrawLabs CTF Platform — reconstruction from Google AI Studio chat export.
 
-Source: `D:\openCboy\DuskLabs CTF Platform Development` (4.56 MB, 81 chunks, 337 code blocks).
-Target: `D:\openCboy\dusklabs`. Analysis workspace: `D:\openCboy\dusklabs-recon`.
+Source: `D:\openCboy\StrawLabs CTF Platform Development` (4.56 MB, 81 chunks, 337 code blocks).
+Target: `D:\openCboy\strawlabs`. Analysis workspace: `D:\openCboy\strawlabs-recon`.
 
 ## Stage 1 — Analysis (complete)
 
-- Export parsed; 337 code blocks extracted to `dusklabs-recon\parts\` with chunk/block IDs.
+- Export parsed; 337 code blocks extracted to `strawlabs-recon\parts\` with chunk/block IDs.
 - `STAGE1_REPORT.md`, `manifest.json`, `file_timeline.json`, `blocks.json`, `parts_index.json` (block → part path → target path).
 - Merge precedence established: later block wins within a chunk; later chunk wins across chunks; chronological chunk order c8→c11→…→c74→c77.
 - Identified prose-only wire-ins requiring hand assembly (c35 scheduler, c53 notifications, c56 achievements, c71 moderation, c74 settings, route/nav wiring).
@@ -15,14 +15,14 @@ Target: `D:\openCboy\dusklabs`. Analysis workspace: `D:\openCboy\dusklabs-recon`
 
 ## Stage 2 — Reconstruction (complete, static-verified, NOT built/run)
 
-### Script 1 (`dusklabs-recon\tools\build_stage2.py`) — 131 writes, 0 anchor failures, 0 issues
+### Script 1 (`strawlabs-recon\tools\build_stage2.py`) — 131 writes, 0 anchor failures, 0 issues
 
 - All direct and multi-block merged files: schema.prisma (35 models, 37 @@index, 11 @@unique, String status fields — verified faithful), shared enums/schemas, all module services/routes/tests, seed, sync script, Rust crate, web pages/components/styles.
 - Special merges: `enums.ts` [11,84,251,264,303]; `schemas.ts` last-wins dedupe; `errors.ts` [30,129,332]; `middleware/auth.ts` [34,331]; `plugins/security.ts` [32,128]; `seed.ts` [18,253]; `SafeMarkdown.tsx` raw-extracted from chunk 23.
 - Schema patch blocks (42) field-checked against final schema — TOTAL missing: none.
 - Pollution detected: 2 files received block-8 (`.env.example`) content.
 
-### Script 2 (`dusklabs-recon\tools\build_stage2b.py`) — 20 operations
+### Script 2 (`strawlabs-recon\tools\build_stage2b.py`) — 20 operations
 
 | File | Blocks | Mode |
 |---|---|---|
@@ -60,8 +60,8 @@ Post-build fixes: re-indent of stripped [231]/[205] service methods and [233]/[2
 ## Final state
 
 - 151 files: apps 136, packages 5, services (Rust) 5, root 5 (`.env.example`, `package.json`, `tsconfig.base.json`, `RECONSTRUCTION_ISSUES.md`, `RECONSTRUCTION_LOG.md`).
-- Provenance: `dusklabs-recon\analysis\stage2_manifest.json` (Script 1), `stage2b_manifest.json` (Script 2), `final_manifest.json` (merged).
-- Issues: `D:\openCboy\dusklabs\RECONSTRUCTION_ISSUES.md` (2 UNRESOLVED-MISSING, 7 DERIVED, 2 ENVIRONMENT, 3 COSMETIC).
+- Provenance: `strawlabs-recon\analysis\stage2_manifest.json` (Script 1), `stage2b_manifest.json` (Script 2), `final_manifest.json` (merged).
+- Issues: `D:\openCboy\strawlabs\RECONSTRUCTION_ISSUES.md` (2 UNRESOLVED-MISSING, 7 DERIVED, 2 ENVIRONMENT, 3 COSMETIC).
 
 ## Not done (intentionally — Stage 3/4 pending)
 

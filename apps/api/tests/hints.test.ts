@@ -27,7 +27,7 @@ describe('Phase 3 Step 3.5 — Hint Management, Secrecy, Ordering, Team Unlocks 
 
   async function createUser(ctx: Awaited<ReturnType<typeof buildApp>>, tag: string, roleName?: string) {
     const username = `hn_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'HintStrongPassword!123';
     const reg = await ctx.app.inject({
       method: 'POST',
@@ -81,7 +81,7 @@ describe('Phase 3 Step 3.5 — Hint Management, Secrecy, Ordering, Team Unlocks 
           points: 100,
           initialPoints: 100,
           categoryIds: [webCat.id],
-          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'DUSK{hint_flag_1}' },
+          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'STRAW{hint_flag_1}' },
         },
       });
       const chalId = cRes.json().challenge.id as string;
@@ -164,7 +164,7 @@ describe('Phase 3 Step 3.5 — Hint Management, Secrecy, Ordering, Team Unlocks 
         method: 'POST',
         url: `/api/v1/challenges/${chalId}/submit`,
         headers: { cookie: player.cookie, 'x-csrf-token': player.csrf },
-        payload: { flag: 'DUSK{hint_flag_1}' },
+        payload: { flag: 'STRAW{hint_flag_1}' },
       });
       expect(solveRes.statusCode).toBe(200);
 
@@ -234,7 +234,7 @@ describe('Phase 3 Step 3.5 — Hint Management, Secrecy, Ordering, Team Unlocks 
           initialPoints: 200,
           competitionId: comp.id,
           categoryIds: [cat.id],
-          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'DUSK{team_hint_ok}' },
+          flagConfig: { flagType: 'STATIC_EXACT', flagValue: 'STRAW{team_hint_ok}' },
         },
       });
       const chalId = cRes.json().challenge.id as string;

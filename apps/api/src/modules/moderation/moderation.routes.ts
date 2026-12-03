@@ -4,7 +4,7 @@ import {
   ReportCategories,
   ReportStatuses,
   resolveDisputeSchema,
-} from '@dusklabs/shared';
+} from '@strawlabs/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { ModerationService } from './moderation.service.js';

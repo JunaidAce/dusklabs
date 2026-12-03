@@ -5,7 +5,7 @@ import {
   restoreUserSchema,
   RoleNames,
   suspendUserSchema,
-} from '@dusklabs/shared';
+} from '@strawlabs/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { AdminUsersService } from './adminUsers.service.js';

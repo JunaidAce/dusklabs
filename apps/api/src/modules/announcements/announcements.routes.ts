@@ -1,4 +1,4 @@
-import { createAnnouncementSchema, updateAnnouncementSchema } from '@dusklabs/shared';
+import { createAnnouncementSchema, updateAnnouncementSchema } from '@strawlabs/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { AnnouncementsService } from './announcements.service.js';

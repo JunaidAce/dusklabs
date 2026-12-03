@@ -32,7 +32,7 @@ describe('Phase 5 Step 5.5 — Analytics Accuracy, RBAC Scoping & CSV Formula In
     roleName?: string,
   ) {
     const username = `an_${tag}_${suffix}`;
-    const email = `${username}@dusklabs.local`;
+    const email = `${username}@strawlabs.local`;
     const password = 'AnalyticsStrongPass!123';
     const reg = await ctx.app.inject({
       method: 'POST',
@@ -104,7 +104,7 @@ describe('Phase 5 Step 5.5 — Analytics Accuracy, RBAC Scoping & CSV Formula In
         data: { competitionId: comp.id, userId: player.userId },
       });
 
-      const secretFlag = 'DUSK{analytics_secret_flag}';
+      const secretFlag = 'STRAW{analytics_secret_flag}';
       const cRes = await ctx.app.inject({
         method: 'POST',
         url: '/api/v1/challenges',
@@ -131,7 +131,7 @@ describe('Phase 5 Step 5.5 — Analytics Accuracy, RBAC Scoping & CSV Formula In
         method: 'POST',
         url: `/api/v1/challenges/${chalId}/submit`,
         headers: { cookie: player.cookie, 'x-csrf-token': player.csrf },
-        payload: { flag: 'DUSK{miss}' },
+        payload: { flag: 'STRAW{miss}' },
       });
       await ctx.app.inject({
         method: 'POST',
@@ -185,7 +185,7 @@ describe('Phase 5 Step 5.5 — Analytics Accuracy, RBAC Scoping & CSV Formula In
       });
       expect(subCsvRes.statusCode).toBe(200);
       expect(subCsvRes.body).not.toContain(secretFlag);
-      expect(subCsvRes.body).not.toContain('@dusklabs.local');
+      expect(subCsvRes.body).not.toContain('@strawlabs.local');
 
       // Audit log recorded CSV exports
       const auditCount = await prisma.auditLog.count({
