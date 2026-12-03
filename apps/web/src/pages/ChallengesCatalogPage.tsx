@@ -25,6 +25,7 @@ interface ChallengeCatalogItem {
   tags: string[];
   solveCount: number;
   attachmentCount: number;
+  isSolved?: boolean;
 }
 
 export function ChallengesCatalogPage() {
@@ -34,6 +35,7 @@ export function ChallengesCatalogPage() {
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedDifficulty, setSelectedDifficulty] = useState('');
   const [sort, setSort] = useState<'newest' | 'points_asc' | 'points_desc' | 'title'>('newest');
+  const [hideSolved, setHideSolved] = useState(false);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -53,6 +55,7 @@ export function ChallengesCatalogPage() {
       if (search.trim()) params.set('search', search.trim());
       if (selectedCategory) params.set('category', selectedCategory);
       if (selectedDifficulty) params.set('difficulty', selectedDifficulty);
+      if (hideSolved) params.set('hideSolved', 'true');
       params.set('sort', sort);
       params.set('page', String(page));
 
@@ -68,7 +71,7 @@ export function ChallengesCatalogPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, selectedCategory, selectedDifficulty, sort]);
+  }, [hideSolved, page, search, selectedCategory, selectedDifficulty, sort]);
 
   useEffect(() => {
     void fetchChallenges();
@@ -156,7 +159,55 @@ export function ChallengesCatalogPage() {
               </select>
             </div>
           </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginTop: '16px', alignItems: 'center' }}>
+            <label style={{ display: 'flex', gap: '8px', alignItems: 'center', cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={hideSolved}
+                onChange={(e) => {
+                  setPage(1);
+                  setHideSolved(e.target.checked);
+                }}
+              />
+              <span className="dl-label" style={{ color: 'var(--color-white)' }}>HIDE SOLVED</span>
+            </label>
+            <span className="dl-label">{challenges.length > 0 ? `${challenges.length} SHOWN` : ''}</span>
+          </div>
         </Card>
+
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '20px' }}>
+          <button
+            type="button"
+            className="dl-badge"
+            onClick={() => { setPage(1); setSelectedCategory(''); }}
+            style={{
+              cursor: 'pointer',
+              border: selectedCategory === '' ? '1px solid var(--color-red, #ff2d45)' : undefined,
+              color: selectedCategory === '' ? 'var(--color-white)' : undefined,
+            }}
+          >
+            ALL
+          </button>
+          {categories.map((c) => {
+            const active = selectedCategory === c.slug;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                className="dl-badge"
+                onClick={() => { setPage(1); setSelectedCategory(active ? '' : c.slug); }}
+                style={{
+                  cursor: 'pointer',
+                  border: active ? '1px solid var(--color-red, #ff2d45)' : undefined,
+                  color: active ? 'var(--color-white)' : undefined,
+                }}
+              >
+                {c.name.toUpperCase()} ({c.challengeCount})
+              </button>
+            );
+          })}
+        </div>
 
         <div style={{ marginTop: '32px' }}>
           {loading ? (
@@ -170,9 +221,12 @@ export function ChallengesCatalogPage() {
             <div className="dl-grid dl-grid-3">
               {challenges.map((c) => (
                 <Link key={c.id} to={`/challenges/${c.slug}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
-                  <Card style={{ height: '100%', cursor: 'pointer' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span className="dl-badge">{c.difficulty}</span>
+                  <Card style={{ height: '100%', cursor: 'pointer', opacity: c.isSolved ? 0.82 : 1, borderColor: c.isSolved ? 'rgba(120, 220, 160, 0.35)' : undefined }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                        <span className="dl-badge">{c.difficulty}</span>
+                        {c.isSolved && <span className="dl-badge" style={{ color: '#78dca0', borderColor: 'rgba(120,220,160,0.35)' }}>SOLVED</span>}
+                      </div>
                       <span className="dl-caption" style={{ color: 'var(--color-gold)' }}>
                         {c.points} PTS
                       </span>

@@ -106,6 +106,10 @@ export function registerChallengeRoutes(
           tag: z.string().max(32).optional(),
           competitionSlug: z.string().max(64).optional(),
           sort: z.enum(['newest', 'points_asc', 'points_desc', 'title']).optional(),
+          hideSolved: z
+            .enum(['true', 'false'])
+            .transform((v) => v === 'true')
+            .optional(),
           page: z.coerce.number().int().min(1).optional(),
           limit: z.coerce.number().int().min(1).max(50).optional(),
         })

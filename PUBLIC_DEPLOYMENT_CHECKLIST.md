@@ -69,7 +69,7 @@ Work through it top-to-bottom. Test each item before moving on.
 
 ## 6. Proper CTF Product Improvements (recommended)
 
-- [ ] **Challenge catalog UX** - solved badges, solve counts, category filters, hide-solved, sort.
+- [x] **Challenge catalog UX** - solved badges, solve counts, category filter chips/dropdown, hide-solved toggle, sort. (API: `isSolved`, `hideSolved`; Web: `ChallengesCatalogPage.tsx`)
 - [ ] **Solve feed / first blood timeline** - public recent solves and first bloods.
 - [ ] **Score progression graph** - top N teams/users over time.
 - [ ] **Editable pages/CMS** - admin-editable Rules/FAQ/About pages.
@@ -100,4 +100,5 @@ Work through it top-to-bottom. Test each item before moving on.
 - [x] Public deployment checklist added (`PUBLIC_DEPLOYMENT_CHECKLIST.md`).
 - [x] Production startup/docs hardening: root build/start scripts, README first-deploy section, PM2/systemd/Caddy/Nginx examples, `deploy/ecosystem.config.cjs`.
 - [x] Admin/bootstrap hardening: `admin:create`, `admin:promote`, `admin:list`, `admin:delete` scripts added and tested.
+- [x] Challenge catalog UX: solved badges, solve counts, category chips, hide-solved toggle (`apps/api/src/modules/challenges/*`, `apps/web/src/pages/ChallengesCatalogPage.tsx`).
 - [ ] Not yet deployed publicly; ops/infrastructure items above still required.

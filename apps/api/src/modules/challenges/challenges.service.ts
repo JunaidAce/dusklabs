@@ -223,6 +223,7 @@ export class ChallengesService {
       tag?: string;
       competitionSlug?: string;
       sort?: 'newest' | 'points_asc' | 'points_desc' | 'title';
+      hideSolved?: boolean;
       page?: number;
       limit?: number;
     },
@@ -291,8 +292,34 @@ export class ChallengesService {
       }
     }
 
-    const total = accessible.length;
-    const paged = accessible.slice((page - 1) * limit, page * limit);
+    const solvedChallengeIds = new Set<string>();
+    if (viewerUserId && accessible.length > 0) {
+      const challengeIds = accessible.map((c) => c.id);
+      const teamIds = (
+        await this.prisma.teamMember.findMany({
+          where: { userId: viewerUserId },
+          select: { teamId: true },
+        })
+      ).map((t) => t.teamId);
+
+      const solveWhere: any = {
+        challengeId: { in: challengeIds },
+        ...(teamIds.length > 0
+          ? { OR: [{ userId: viewerUserId }, { teamId: { in: teamIds } }] }
+          : { userId: viewerUserId }),
+      };
+      const solves = await this.prisma.solve.findMany({
+        where: solveWhere,
+        select: { challengeId: true },
+      });
+      for (const s of solves) solvedChallengeIds.add(s.challengeId);
+    }
+
+    const filtered = query.hideSolved && viewerUserId
+      ? accessible.filter((c) => !solvedChallengeIds.has(c.id))
+      : accessible;
+    const total = filtered.length;
+    const paged = filtered.slice((page - 1) * limit, page * limit);
 
     return {
       challenges: paged.map((c) => ({
@@ -311,6 +338,7 @@ export class ChallengesService {
         solveCount: c._count.solves,
         hintCount: c._count.hints,
         attachmentCount: c._count.attachments,
+        isSolved: solvedChallengeIds.has(c.id),
         createdAt: c.createdAt,
       })),
       pagination: {
