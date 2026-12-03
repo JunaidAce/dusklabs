@@ -17,7 +17,7 @@ Work through it top-to-bottom. Test each item before moving on.
 - [x] **Secure session cookie in production** - auth cookies set `httpOnly`, `sameSite=lax`, `secure=isProduction` (`apps/api/src/modules/auth/auth.routes.ts`).
 - [x] **Cookie clear consistency** - `clearCookie` now uses same attributes as `setCookie` (path/sameSite/secure/httpOnly) in `apps/api/src/modules/auth/auth.routes.ts`.
 - [x] **Admin bootstrap script** - `apps/api/scripts/create-admin.ts` (`npm --workspace=apps/api run admin:create -- --username <u> --email <e> --password <p> [--display-name <n>]`).
-- [ ] **Production startup docs** - document build/start commands, process manager, and env requirements.
+- [x] **Production startup docs** - README first-deploy section, root build/start scripts, PM2 example (`deploy/ecosystem.config.cjs`), and systemd/Caddy/Nginx examples documented.
 - [ ] **Remove test/dev accounts from production DB** - never deploy with test users or known passwords.
 - [ ] **CI smoke gate** - run `build`, `typecheck`, and API tests in CI before deploy.
 
@@ -98,4 +98,5 @@ Work through it top-to-bottom. Test each item before moving on.
 - [x] Cookie clear attribute consistency fixed (`apps/api/src/modules/auth/auth.routes.ts`).
 - [x] Admin bootstrap script added and tested (`apps/api/scripts/create-admin.ts`).
 - [x] Public deployment checklist added (`PUBLIC_DEPLOYMENT_CHECKLIST.md`).
+- [x] Production startup/docs hardening: root build/start scripts, README first-deploy section, PM2/systemd/Caddy/Nginx examples, `deploy/ecosystem.config.cjs`.
 - [ ] Not yet deployed publicly; ops/infrastructure items above still required.

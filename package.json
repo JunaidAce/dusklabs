@@ -14,6 +14,11 @@
     "db:migrate:pg": "prisma migrate dev --schema=apps/api/prisma/schema.prisma",
     "db:push:sqlite": "npm run db:sync:sqlite && prisma db push --schema=apps/api/prisma/schema.sqlite.prisma",
     "db:seed": "tsx apps/api/prisma/seed.ts",
+    "build:shared": "npm --workspace=packages/shared run build",
+    "build:api": "npm --workspace=apps/api run build",
+    "build:web": "npm --workspace=apps/web run build",
+    "build": "npm run build:shared && npm run build:api && npm run build:web",
+    "start:api": "npm --workspace=apps/api run start",
     "test:api": "npm --workspace=apps/api run test",
     "dev:api": "npm --workspace=apps/api run dev",
     "dev:web": "npm --workspace=apps/web run dev"

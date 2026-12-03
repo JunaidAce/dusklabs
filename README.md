@@ -135,10 +135,20 @@ npm run dev:web                 # Start Vite web dev server
 ### Build
 
 ```bash
-npm run -w packages/shared build   # Build shared package
-npm run -w apps/api run build      # Build API (TypeScript)
-npm run -w apps/web run build      # Build web (TypeScript + Vite)
+npm run build                      # Build shared + API + web
+npm run build:shared               # Build shared package only
+npm run build:api                  # Build API (TypeScript -> apps/api/dist)
+npm run build:web                  # Build web (TypeScript + Vite -> apps/web/dist)
 ```
+
+### Production Start
+
+```bash
+npm run build                      # Build all workspaces first
+npm run start:api                  # Start API from apps/api/dist/server.js
+```
+
+> The web app is a static build (`apps/web/dist`). In production, serve it with Nginx/Caddy and proxy `/api` to the API. `npm --workspace=apps/web run preview` is for local preview only, not public hosting.
 
 ### Typecheck
 
@@ -177,21 +187,142 @@ For production deployments, use `prisma migrate deploy` with the PostgreSQL sche
 npx prisma migrate deploy --schema=apps/api/prisma/schema.prisma
 ```
 
-## Production / Hosting Notes
+## First Production Deploy
 
-This app is easiest to host with **same-origin** routing (frontend served from same domain as `/api` proxied to the API). The web client uses relative `/api/...` paths.
+Read **`PUBLIC_DEPLOYMENT_CHECKLIST.md`** before exposing the app publicly. This section is the minimal technical deploy flow; the checklist covers security/ops/CTF readiness.
 
-A minimal production setup:
+### 1. Prepare infrastructure
 
-1. Provision PostgreSQL and persistent storage for `UPLOAD_DIR`.
-2. Set production env vars and strong secrets.
-3. Build shared, web, and API.
-4. Run `db:generate:pg` and `prisma migrate deploy`.
-5. Start API: `node apps/api/dist/server.js`.
-6. Serve `apps/web/dist` via Nginx/Caddy and proxy `/api` to the API.
-7. Enable HTTPS and set `CORS_ORIGIN` to your frontend origin.
+- A Linux VPS (or equivalent) with Node.js 20+, PostgreSQL, and persistent disk for uploads.
+- A domain name and DNS pointing to the server.
+- Reverse proxy with TLS (Caddy or Nginx + Let's Encrypt).
+- Firewall: expose only `80/443` (and SSH from trusted IPs).
 
-For “fully free + persistent uploads as-is”, a single always-free VPS (e.g. Oracle Cloud Always Free, subject to availability/terms) is generally the most practical option. Free PaaS splits may have cold starts and ephemeral disks unless you add object storage integration.
+### 2. Configure environment
+
+Create `.env` on the server (do not commit it). Use `.env.example` as a template and set production values:
+
+```bash
+NODE_ENV=production
+PORT=4000
+HOST=127.0.0.1
+TRUST_PROXY=true
+CORS_ORIGIN=https://ctf.yourdomain.com
+DATABASE_URL="postgresql://USER:PASSWORD@DB_HOST:5432/strawlabs?schema=public"
+SESSION_SECRET="<64+ random hex chars>"
+FLAG_ENCRYPTION_KEY="<64 hex chars / 32-byte key>"
+FLAG_HMAC_PEPPER="<64+ random hex chars>"
+UPLOAD_DIR="/var/lib/strawlabs/uploads"
+RUST_INTERNAL_TOKEN="<strong random token if using Rust service>"
+ALLOW_TS_ATTACHMENT_FALLBACK=false
+```
+
+The API refuses to start in production with known default/example secrets, SQLite `DATABASE_URL`, or localhost `CORS_ORIGIN`.
+
+### 3. Build and migrate
+
+```bash
+npm ci
+npm run build
+npm run db:generate:pg
+npx prisma migrate deploy --schema=apps/api/prisma/schema.prisma
+npm run db:seed   # optional: roles/categories/achievements/default settings
+```
+
+Create the first admin (after roles exist):
+
+```bash
+npm --workspace=apps/api run admin:create -- --username admin --email admin@yourdomain.com --password "StrongPasswordHere"
+```
+
+### 4. Start the API (process manager)
+
+**PM2 example** (`deploy/ecosystem.config.cjs`):
+
+```bash
+pm2 start deploy/ecosystem.config.cjs
+pm2 save
+pm2 startup
+```
+
+**systemd example** (`/etc/systemd/system/strawlabs-api.service`):
+
+```ini
+[Unit]
+Description=StrawLabs API
+After=network.target
+
+[Service]
+Type=simple
+User=strawlabs
+WorkingDirectory=/opt/strawlabs
+EnvironmentFile=/opt/strawlabs/.env
+ExecStart=/usr/bin/node apps/api/dist/server.js
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Then:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now strawlabs-api
+```
+
+### 5. Serve web + proxy API
+
+Serve `apps/web/dist` as static files and proxy `/api/*` to `http://127.0.0.1:4000`.
+
+**Caddy example** (simple HTTPS):
+
+```caddy
+ctf.yourdomain.com {
+  encode gzip
+  handle /api/* {
+    reverse_proxy 127.0.0.1:4000
+  }
+  handle {
+    root * /opt/strawlabs/apps/web/dist
+    try_files {path} /index.html
+    file_server
+  }
+}
+```
+
+**Nginx example** (snippet):
+
+```nginx
+server {
+  listen 443 ssl http2;
+  server_name ctf.yourdomain.com;
+  # ssl_certificate / ssl_certificate_key ...
+
+  root /opt/strawlabs/apps/web/dist;
+  index index.html;
+
+  location /api/ {
+    proxy_pass http://127.0.0.1:4000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+
+  location / {
+    try_files $uri /index.html;
+  }
+}
+```
+
+### 6. Post-deploy checks
+
+- Confirm HTTPS, login/logout, CSRF-protected actions, registration, challenge submit, scoreboard, admin settings.
+- Confirm `TRUST_PROXY=true` and secure cookies work behind proxy.
+- Set up DB/upload backups and a restore test.
+- Review `PUBLIC_DEPLOYMENT_CHECKLIST.md` before opening registration publicly.
 
 ## Optional Rust Attachment Service
 
