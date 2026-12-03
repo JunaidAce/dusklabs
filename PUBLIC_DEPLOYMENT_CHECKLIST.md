@@ -16,9 +16,9 @@ Work through it top-to-bottom. Test each item before moving on.
 - [x] **TRUST_PROXY support** - `TRUST_PROXY=true` supported in env and Fastify (`apps/api/src/app.ts`) for deployments behind Nginx/Caddy/Traefik.
 - [x] **Secure session cookie in production** - auth cookies set `httpOnly`, `sameSite=lax`, `secure=isProduction` (`apps/api/src/modules/auth/auth.routes.ts`).
 - [x] **Cookie clear consistency** - `clearCookie` now uses same attributes as `setCookie` (path/sameSite/secure/httpOnly) in `apps/api/src/modules/auth/auth.routes.ts`.
-- [x] **Admin bootstrap script** - `apps/api/scripts/create-admin.ts` (`npm --workspace=apps/api run admin:create -- --username <u> --email <e> --password <p> [--display-name <n>]`).
+- [x] **Admin bootstrap/management scripts** - `apps/api/scripts/`: `admin:create`, `admin:promote`, `admin:list`, `admin:delete` (use `admin:list`/`admin:delete --confirm <username>` to remove test accounts before public deploy).
 - [x] **Production startup docs** - README first-deploy section, root build/start scripts, PM2 example (`deploy/ecosystem.config.cjs`), and systemd/Caddy/Nginx examples documented.
-- [ ] **Remove test/dev accounts from production DB** - never deploy with test users or known passwords.
+- [~] **Remove test/dev accounts from production DB** - tooling added (`admin:list`, `admin:delete`); must still be performed on the production DB before launch.
 - [ ] **CI smoke gate** - run `build`, `typecheck`, and API tests in CI before deploy.
 
 ## 2. Secrets & Environment (must do)
@@ -99,4 +99,5 @@ Work through it top-to-bottom. Test each item before moving on.
 - [x] Admin bootstrap script added and tested (`apps/api/scripts/create-admin.ts`).
 - [x] Public deployment checklist added (`PUBLIC_DEPLOYMENT_CHECKLIST.md`).
 - [x] Production startup/docs hardening: root build/start scripts, README first-deploy section, PM2/systemd/Caddy/Nginx examples, `deploy/ecosystem.config.cjs`.
+- [x] Admin/bootstrap hardening: `admin:create`, `admin:promote`, `admin:list`, `admin:delete` scripts added and tested.
 - [ ] Not yet deployed publicly; ops/infrastructure items above still required.

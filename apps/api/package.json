@@ -10,7 +10,10 @@
     "typecheck": "tsc -p tsconfig.typecheck.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "admin:create": "tsx scripts/create-admin.ts"
+    "admin:create": "tsx scripts/create-admin.ts",
+    "admin:promote": "tsx scripts/promote-admin.ts",
+    "admin:list": "tsx scripts/list-users.ts",
+    "admin:delete": "tsx scripts/delete-user.ts"
   },
   "dependencies": {
     "@strawlabs/shared": "*",
