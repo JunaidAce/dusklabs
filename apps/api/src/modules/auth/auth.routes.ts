@@ -67,7 +67,12 @@ export function registerAuthRoutes(
     { preHandler: [deps.attachSession, deps.requireAuth, deps.requireCsrf] },
     async (request, reply) => {
       await deps.authService.logout(request.auth!.sessionId, request.auth!.userId, request.ip);
-      reply.clearCookie(SESSION_COOKIE_NAME, { path: '/' });
+      reply.clearCookie(SESSION_COOKIE_NAME, {
+        path: '/',
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: deps.isProduction,
+      });
       return reply.status(200).send({ loggedOut: true });
     },
   );
@@ -99,7 +104,12 @@ export function registerAuthRoutes(
   app.post('/api/v1/auth/reset-password', authRateConfig, async (request, reply) => {
     const { token, newPassword } = resetPasswordSchema.parse(request.body);
     const result = await deps.authService.resetPassword(token, newPassword, request.ip);
-    reply.clearCookie(SESSION_COOKIE_NAME, { path: '/' });
+    reply.clearCookie(SESSION_COOKIE_NAME, {
+      path: '/',
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: deps.isProduction,
+    });
     return reply.status(200).send(result);
   });
 }

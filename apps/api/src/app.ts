@@ -69,6 +69,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
 
   const app = Fastify({
     logger: buildLoggerOptions(env),
+    trustProxy: env.TRUST_PROXY,
   });
 
   await registerSecurityPlugins(app, env, options.globalRateLimitMax ?? 120);
