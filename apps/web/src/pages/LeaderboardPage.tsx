@@ -193,7 +193,11 @@ export function LeaderboardPage() {
         >
           <div>
             <div className="dl-label">SERVER-COMPUTED STANDINGS</div>
-            <h1 className="dl-section-title">LIVE LEADERBOARD</h1>
+            <h1 className="dl-section-title">
+              {scopeSlug === 'GLOBAL'
+                ? 'GENERAL SCOREBOARD'
+                : `${(competitions.find((c) => c.slug === scopeSlug)?.title ?? 'EVENT').toUpperCase()} SCOREBOARD`}
+            </h1>
             {data?.freeze?.isFrozen && (
               <div
                 className="dl-label"
@@ -245,7 +249,7 @@ export function LeaderboardPage() {
         {competitions.length > 0 && (
           <div className="dl-field" style={{ maxWidth: '380px', marginBottom: '24px' }}>
             <label htmlFor="lb-scope" className="dl-label">
-              COMPETITION SCOPE
+              SCOREBOARD SCOPE
             </label>
             <select
               id="lb-scope"
@@ -256,7 +260,7 @@ export function LeaderboardPage() {
                 setScopeSlug(e.target.value);
               }}
             >
-              <option value="GLOBAL">GLOBAL RANKINGS</option>
+              <option value="GLOBAL">GENERAL SCOREBOARD (ALL PLAYERS)</option>
               {competitions.map((c) => (
                 <option key={c.slug} value={c.slug}>
                   {c.title.toUpperCase()} ({c.status})
