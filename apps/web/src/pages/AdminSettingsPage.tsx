@@ -20,8 +20,25 @@ interface PlatformSettingsDto {
   contactFormEnabled: boolean;
   scoreboardVisible: boolean;
   challengesVisible: boolean;
+  scoreboardFreezeAt: string | null;
   updatedAt: string;
   updatedBy: { username: string } | null;
+}
+
+function isoToLocalInput(iso: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function localInputToIso(local: string): string | null {
+  const v = local.trim();
+  if (!v) return null;
+  const d = new Date(v);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toISOString();
 }
 
 export function AdminSettingsPage() {
@@ -94,6 +111,7 @@ export function AdminSettingsPage() {
           contactFormEnabled: form.contactFormEnabled,
           scoreboardVisible: form.scoreboardVisible,
           challengesVisible: form.challengesVisible,
+          scoreboardFreezeAt: form.scoreboardFreezeAt,
         }),
       });
       setForm(res.settings);
@@ -274,6 +292,39 @@ export function AdminSettingsPage() {
                     />
                   </label>
                 ))}
+              </div>
+
+              <div style={{ display: 'grid', gap: '8px' }}>
+                <label className="dl-label" style={{ color: 'var(--color-white)' }}>
+                  SCOREBOARD FREEZE (LOCAL TIME)
+                </label>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  <input
+                    type="datetime-local"
+                    value={isoToLocalInput(form.scoreboardFreezeAt)}
+                    onChange={(e) =>
+                      setForm({ ...form, scoreboardFreezeAt: localInputToIso(e.target.value) })
+                    }
+                    style={{
+                      background: 'var(--color-bg)',
+                      color: 'var(--color-white)',
+                      border: '1px solid rgba(255,255,255,0.15)',
+                      padding: '10px 12px',
+                      fontFamily: 'var(--font-jp)',
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    disabled={busy || !form.scoreboardFreezeAt}
+                    onClick={() => setForm({ ...form, scoreboardFreezeAt: null })}
+                  >
+                    CLEAR FREEZE
+                  </Button>
+                </div>
+                <p style={{ margin: 0, fontSize: '0.72rem', color: 'var(--color-muted)', fontFamily: 'var(--font-jp)' }}>
+                  When set and in the past, public scoreboards freeze at this time. Staff with admin/analytics access still see live standings.
+                </p>
               </div>
 
               {form.maintenanceMode && (

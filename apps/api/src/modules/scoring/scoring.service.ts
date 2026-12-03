@@ -355,13 +355,18 @@ export class ScoringService {
     competitionId?: string | null;
     entityType: 'INDIVIDUAL' | 'TEAM';
     allowNegative?: boolean;
+    asOf?: Date;
   }): Promise<RankedEntry[]> {
-    const { competitionId, entityType, allowNegative = false } = params;
+    const { competitionId, entityType, allowNegative = false, asOf } = params;
 
-    const txWhere: Prisma.ScoreTransactionWhereInput =
-      competitionId !== undefined ? { competitionId } : {};
-    const solveWhere: Prisma.SolveWhereInput =
-      competitionId !== undefined ? { competitionId } : {};
+    const txWhere: Prisma.ScoreTransactionWhereInput = {
+      ...(competitionId !== undefined ? { competitionId } : {}),
+      ...(asOf ? { createdAt: { lte: asOf } } : {}),
+    };
+    const solveWhere: Prisma.SolveWhereInput = {
+      ...(competitionId !== undefined ? { competitionId } : {}),
+      ...(asOf ? { solvedAt: { lte: asOf } } : {}),
+    };
 
     const [transactions, solves] = await Promise.all([
       this.prisma.scoreTransaction.findMany({

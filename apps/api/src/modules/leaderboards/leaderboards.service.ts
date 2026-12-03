@@ -54,10 +54,11 @@ export class LeaderboardsService {
     return tm?.teamId ?? null;
   }
 
-  private async getRecentPublishedSolves(competitionId?: string, limit = 15) {
+  private async getRecentPublishedSolves(competitionId?: string, limit = 15, asOf?: Date) {
     const solves = await this.prisma.solve.findMany({
       where: {
         ...(competitionId ? { competitionId } : {}),
+        ...(asOf ? { solvedAt: { lte: asOf } } : {}),
         challenge: { status: 'PUBLISHED', isVisible: true },
       },
       orderBy: { solvedAt: 'desc' },
@@ -77,7 +78,7 @@ export class LeaderboardsService {
     return solves;
   }
 
-  async getCategoryStats(competitionId?: string) {
+  async getCategoryStats(competitionId?: string, asOf?: Date) {
     const [categories, challengeLinks, publishedSolves] = await Promise.all([
       this.prisma.category.findMany({
         orderBy: { sortOrder: 'asc' },
@@ -96,6 +97,7 @@ export class LeaderboardsService {
       this.prisma.solve.findMany({
         where: {
           ...(competitionId ? { competitionId } : {}),
+          ...(asOf ? { solvedAt: { lte: asOf } } : {}),
           challenge: { status: 'PUBLISHED', isVisible: true },
         },
         select: { challengeId: true, isFirstBlood: true },
@@ -144,10 +146,13 @@ export class LeaderboardsService {
     page: number;
     limit: number;
     viewerUserId?: string;
+    asOf?: Date;
+    freezeAt?: Date | null;
   }) {
     const allRanked = await this.scoringService.computeStandings({
       entityType: params.entityType,
       allowNegative: false,
+      asOf: params.asOf,
     });
 
     const total = allRanked.length;
@@ -164,8 +169,8 @@ export class LeaderboardsService {
       : null;
 
     const [recentSolves, categoryStats] = await Promise.all([
-      this.getRecentPublishedSolves(undefined, 12),
-      this.getCategoryStats(undefined),
+      this.getRecentPublishedSolves(undefined, 12, params.asOf),
+      this.getCategoryStats(undefined, params.asOf),
     ]);
 
     return {
@@ -181,6 +186,10 @@ export class LeaderboardsService {
         total,
         totalPages,
       },
+      freeze: {
+        isFrozen: Boolean(params.asOf && params.freezeAt),
+        freezeAt: params.freezeAt ? params.freezeAt.toISOString() : null,
+      },
     };
   }
 
@@ -190,6 +199,8 @@ export class LeaderboardsService {
     page: number;
     limit: number;
     auth: AuthenticatedContext | null;
+    asOf?: Date;
+    freezeAt?: Date | null;
   }) {
     const comp = await this.prisma.competition.findUnique({
       where: { slug: params.slug },
@@ -219,6 +230,7 @@ export class LeaderboardsService {
       competitionId: comp.id,
       entityType: params.entityType,
       allowNegative: comp.allowNegativeScores,
+      asOf: params.asOf,
     });
 
     const total = allRanked.length;
@@ -236,8 +248,8 @@ export class LeaderboardsService {
       : null;
 
     const [recentSolves, categoryStats] = await Promise.all([
-      this.getRecentPublishedSolves(comp.id, 12),
-      this.getCategoryStats(comp.id),
+      this.getRecentPublishedSolves(comp.id, 12, params.asOf),
+      this.getCategoryStats(comp.id, params.asOf),
     ]);
 
     return {
@@ -262,6 +274,10 @@ export class LeaderboardsService {
         limit: params.limit,
         total,
         totalPages,
+      },
+      freeze: {
+        isFrozen: Boolean(params.asOf && params.freezeAt),
+        freezeAt: params.freezeAt ? params.freezeAt.toISOString() : null,
       },
     };
   }

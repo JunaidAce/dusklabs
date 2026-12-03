@@ -725,6 +725,7 @@ model PlatformSettings {
   contactFormEnabled               Boolean  @default(true)
   scoreboardVisible                Boolean  @default(true)
   challengesVisible                Boolean  @default(true)
+  scoreboardFreezeAt               DateTime?
   version                          Int      @default(1)
   updatedById                      String?
   updatedAt                        DateTime @updatedAt

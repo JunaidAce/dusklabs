@@ -388,6 +388,7 @@ export const updatePlatformSettingsSchema = z.object({
   contactFormEnabled: z.boolean().optional(),
   scoreboardVisible: z.boolean().optional(),
   challengesVisible: z.boolean().optional(),
+  scoreboardFreezeAt: z.string().datetime({ offset: true }).nullable().optional(),
 });
 
 // [330 — definition moved above createTeamSchema for TDZ; see top of file]

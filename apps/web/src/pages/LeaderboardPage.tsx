@@ -45,6 +45,7 @@ interface LeaderboardResponse {
   recentSolves: RecentSolve[];
   categoryStats: CategoryStat[];
   pagination: { page: number; totalPages: number; total: number };
+  freeze?: { isFrozen: boolean; freezeAt: string | null };
 }
 
 interface CompOption {
@@ -117,6 +118,18 @@ export function LeaderboardPage() {
           <div>
             <div className="dl-label">SERVER-COMPUTED STANDINGS</div>
             <h1 className="dl-section-title">LIVE LEADERBOARD</h1>
+            {data?.freeze?.isFrozen && (
+              <div
+                className="dl-label"
+                style={{
+                  marginTop: '8px',
+                  color: 'var(--color-red, #ff2d45)',
+                  fontFamily: 'var(--font-jp)',
+                }}
+              >
+                SCOREBOARD FROZEN AT {new Date(data.freeze.freezeAt ?? '').toLocaleString()}
+              </div>
+            )}
           </div>
 
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>

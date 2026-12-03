@@ -23,6 +23,18 @@ function canViewHiddenScoreboard(auth: any): boolean {
   );
 }
 
+function resolveFreezeAsOf(
+  freezeAt: string | Date | null | undefined,
+  auth: any,
+): Date | undefined {
+  if (!freezeAt) return undefined;
+  const freezeDate = freezeAt instanceof Date ? freezeAt : new Date(freezeAt);
+  if (Number.isNaN(freezeDate.getTime())) return undefined;
+  if (Date.now() < freezeDate.getTime()) return undefined;
+  if (canViewHiddenScoreboard(auth)) return undefined;
+  return freezeDate;
+}
+
 export function registerLeaderboardRoutes(
   app: FastifyInstance,
   deps: {
@@ -39,12 +51,16 @@ export function registerLeaderboardRoutes(
       if (!settings.scoreboardVisible && !canViewHiddenScoreboard(request.auth)) {
         throw new ForbiddenError('Scoreboard is currently hidden by platform settings.');
       }
+      const freezeAt = (settings as any).scoreboardFreezeAt ?? null;
+      const asOf = resolveFreezeAsOf(freezeAt, request.auth);
       const q = leaderboardQuerySchema.parse(request.query);
       return deps.leaderboardsService.getGlobalLeaderboard({
         entityType: q.type,
         page: q.page,
         limit: q.limit,
         viewerUserId: request.auth?.userId,
+        asOf,
+        freezeAt: freezeAt ? new Date(freezeAt) : null,
       });
     },
   );
@@ -57,6 +73,8 @@ export function registerLeaderboardRoutes(
       if (!settings.scoreboardVisible && !canViewHiddenScoreboard(request.auth)) {
         throw new ForbiddenError('Scoreboard is currently hidden by platform settings.');
       }
+      const freezeAt = (settings as any).scoreboardFreezeAt ?? null;
+      const asOf = resolveFreezeAsOf(freezeAt, request.auth);
       const { slug } = z.object({ slug: z.string().min(1).max(64) }).parse(request.params);
       const q = leaderboardQuerySchema.parse(request.query);
       return deps.leaderboardsService.getCompetitionLeaderboard({
@@ -65,6 +83,8 @@ export function registerLeaderboardRoutes(
         page: q.page,
         limit: q.limit,
         auth: request.auth,
+        asOf,
+        freezeAt: freezeAt ? new Date(freezeAt) : null,
       });
     },
   );
@@ -77,10 +97,12 @@ export function registerLeaderboardRoutes(
       if (!settings.scoreboardVisible && !canViewHiddenScoreboard(request.auth)) {
         throw new ForbiddenError('Scoreboard is currently hidden by platform settings.');
       }
+      const freezeAt = (settings as any).scoreboardFreezeAt ?? null;
+      const asOf = resolveFreezeAsOf(freezeAt, request.auth);
       const { competitionId } = z
         .object({ competitionId: z.string().cuid().optional() })
         .parse(request.query);
-      return deps.leaderboardsService.getCategoryStats(competitionId);
+      return deps.leaderboardsService.getCategoryStats(competitionId, asOf);
     },
   );
 }

@@ -18,6 +18,7 @@ export const DEFAULT_PLATFORM_SETTINGS = {
   contactFormEnabled: true,
   scoreboardVisible: true,
   challengesVisible: true,
+  scoreboardFreezeAt: null as Date | null,
 };
 
 export function toAdminSettingsView<T extends { registrationCode: string | null }>(
@@ -62,21 +63,30 @@ export class PlatformSettingsService {
         contactFormEnabled: s.contactFormEnabled,
         scoreboardVisible: s.scoreboardVisible,
         challengesVisible: s.challengesVisible,
+        scoreboardFreezeAt: s.scoreboardFreezeAt ? s.scoreboardFreezeAt.toISOString() : null,
       },
     };
   }
 
   async updateSettings(
     actor: AuthenticatedContext,
-    input: Partial<typeof DEFAULT_PLATFORM_SETTINGS>,
+    input: Partial<Omit<typeof DEFAULT_PLATFORM_SETTINGS, 'scoreboardFreezeAt'>> & {
+      scoreboardFreezeAt?: string | Date | null;
+    },
     meta: { correlationId?: string; ipAddress?: string },
   ) {
     const current = await this.getSettings();
 
-    const normalized: Partial<typeof DEFAULT_PLATFORM_SETTINGS> = { ...input };
+    const { scoreboardFreezeAt, ...rest } = input;
+    const normalized: Partial<typeof DEFAULT_PLATFORM_SETTINGS> = { ...rest };
     if (typeof input.registrationCode === 'string') {
       const code = input.registrationCode.trim();
       normalized.registrationCode = code ? sha256Hex(code) : null;
+    }
+    if (scoreboardFreezeAt !== undefined) {
+      normalized.scoreboardFreezeAt = scoreboardFreezeAt
+        ? new Date(scoreboardFreezeAt)
+        : null;
     }
 
     const previousValues: Record<string, unknown> = {};
