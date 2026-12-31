@@ -33,6 +33,12 @@ model User {
   lockedUntil            DateTime?
   lastLoginAt            DateTime?
   suspendedUntil         DateTime?
+  mfaEnabled             Boolean   @default(false)
+  mfaSecret              String?
+  mfaPendingSecret       String?
+  mfaPendingExpiresAt    DateTime?
+  mfaLastUsedStep        Int?
+  mfaEnabledAt           DateTime?
   showAchievementsOnProfile Boolean @default(true)
   version                Int       @default(1)
   createdAt              DateTime  @default(now())
@@ -41,6 +47,8 @@ model User {
 
   roles                     UserRole[]
   sessions                  Session[]
+  mfaRecoveryCodes          MfaRecoveryCode[]
+  mfaChallenges             MfaChallenge[]
   teamMemberships           TeamMember[]
   captainedTeams            Team[]                        @relation("TeamCaptain")
   sentTeamInvitations       TeamInvitation[]              @relation("InvitationSender")
@@ -92,6 +100,32 @@ model Session {
 
   @@index([userId, revokedAt])
   @@index([expiresAt])
+}
+
+model MfaRecoveryCode {
+  id        String    @id @default(cuid())
+  userId    String
+  codeHash  String    @unique
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, usedAt])
+}
+
+model MfaChallenge {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
 }
 
 model Role {

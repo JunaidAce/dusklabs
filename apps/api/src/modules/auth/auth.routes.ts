@@ -1,8 +1,13 @@
 import {
+  disableMfaSchema,
+  enableMfaSchema,
   forgotPasswordSchema,
   loginSchema,
   registerSchema,
+  regenerateRecoveryCodesSchema,
   resetPasswordSchema,
+  setupMfaSchema,
+  verifyMfaLoginSchema,
 } from '@strawlabs/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -48,6 +53,14 @@ export function registerAuthRoutes(
       userAgent: request.headers['user-agent'],
     });
 
+    if (result.mfaRequired) {
+      return reply.status(200).send({
+        mfaRequired: true,
+        challengeToken: result.challengeToken,
+        expiresAt: result.expiresAt,
+      });
+    }
+
     reply.setCookie(SESSION_COOKIE_NAME, result.rawSessionToken, {
       httpOnly: true,
       sameSite: 'lax',
@@ -57,10 +70,102 @@ export function registerAuthRoutes(
     });
 
     return reply.status(200).send({
+      mfaRequired: false,
       user: result.user,
       csrfToken: result.csrfSecret,
     });
   });
+
+  app.post('/api/v1/auth/login/mfa', authRateConfig, async (request, reply) => {
+    const body = verifyMfaLoginSchema.parse(request.body);
+    const result = await deps.authService.verifyMfaLogin(body, {
+      ipAddress: request.ip,
+      userAgent: request.headers['user-agent'],
+    });
+
+    reply.setCookie(SESSION_COOKIE_NAME, result.rawSessionToken, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: deps.isProduction,
+      path: '/',
+      expires: result.expiresAt,
+    });
+
+    return reply.status(200).send({
+      mfaRequired: false,
+      user: result.user,
+      csrfToken: result.csrfSecret,
+    });
+  });
+
+  app.get(
+    '/api/v1/auth/mfa',
+    { preHandler: [deps.attachSession, deps.requireAuth] },
+    async (request, reply) => {
+      const status = await deps.authService.getMfaStatus(request.auth!.userId);
+      return reply.status(200).send(status);
+    },
+  );
+
+  app.post(
+    '/api/v1/auth/mfa/setup',
+    {
+      ...authRateConfig,
+      preHandler: [deps.attachSession, deps.requireAuth, deps.requireCsrf],
+    },
+    async (request, reply) => {
+      const body = setupMfaSchema.parse(request.body);
+      const result = await deps.authService.beginMfaSetup(request.auth!.userId, body.password, {
+        ipAddress: request.ip,
+      });
+      return reply.status(200).send(result);
+    },
+  );
+
+  app.post(
+    '/api/v1/auth/mfa/enable',
+    {
+      ...authRateConfig,
+      preHandler: [deps.attachSession, deps.requireAuth, deps.requireCsrf],
+    },
+    async (request, reply) => {
+      const body = enableMfaSchema.parse(request.body);
+      const result = await deps.authService.enableMfa(request.auth!.userId, body.code, {
+        ipAddress: request.ip,
+      });
+      return reply.status(200).send(result);
+    },
+  );
+
+  app.post(
+    '/api/v1/auth/mfa/disable',
+    {
+      ...authRateConfig,
+      preHandler: [deps.attachSession, deps.requireAuth, deps.requireCsrf],
+    },
+    async (request, reply) => {
+      const body = disableMfaSchema.parse(request.body);
+      const result = await deps.authService.disableMfa(request.auth!.userId, body, {
+        ipAddress: request.ip,
+      });
+      return reply.status(200).send(result);
+    },
+  );
+
+  app.post(
+    '/api/v1/auth/mfa/recovery-codes/regenerate',
+    {
+      ...authRateConfig,
+      preHandler: [deps.attachSession, deps.requireAuth, deps.requireCsrf],
+    },
+    async (request, reply) => {
+      const body = regenerateRecoveryCodesSchema.parse(request.body);
+      const result = await deps.authService.regenerateRecoveryCodes(request.auth!.userId, body, {
+        ipAddress: request.ip,
+      });
+      return reply.status(200).send(result);
+    },
+  );
 
   app.post(
     '/api/v1/auth/logout',

@@ -345,3 +345,14 @@ The `services/rust` directory contains an optional attachment processor. See `se
 - Use strong random production secrets (replace all `.env.example` placeholders).
 - Run behind HTTPS in production.
 - Review CORS, cookie, CSRF, rate-limit, and attachment-handling settings before deployment.
+
+### Two-factor authentication (MFA)
+
+Users can enable TOTP-based MFA from **Account Settings → Account Security** (`/account/security`).
+
+- Enrollment requires the account password, then a valid 6-digit code from an authenticator app (QR code or manual setup key).
+- Sign-in becomes two-step: `POST /api/v1/auth/login` returns `{ mfaRequired: true, challengeToken }` without issuing a session cookie, and `POST /api/v1/auth/login/mfa` verifies either a TOTP code or a single-use recovery code before creating the session.
+- Each login challenge expires after 5 minutes and locks after 5 invalid codes. TOTP codes are single-use per time step (replay is rejected).
+- Enabling MFA returns 10 single-use recovery codes once; they can be regenerated or MFA disabled only with the password plus a valid TOTP or recovery code.
+- TOTP secrets are stored encrypted at rest with AES-256-GCM using `FLAG_ENCRYPTION_KEY`; recovery codes are stored as keyed HMAC hashes. Rotating `FLAG_ENCRYPTION_KEY` requires affected users to re-enroll in MFA.
+- All MFA lifecycle events are written to the audit log (`AUTH_MFA_*`).

@@ -182,6 +182,9 @@ export function Navbar() {
                     <Link to="/notifications" className="dl-drawer-link" onClick={() => setDrawerOpen(false)}>
                       NOTIFICATIONS{unreadCount > 0 ? ` (${unreadCount})` : ''}
                     </Link>
+                    <Link to="/account/security" className="dl-drawer-link" onClick={() => setDrawerOpen(false)}>
+                      ACCOUNT SECURITY
+                    </Link>
                   </>
                 ) : (
                   <>

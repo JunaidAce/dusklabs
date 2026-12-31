@@ -17,6 +17,7 @@ Work through it top-to-bottom. Test each item before moving on.
 - [x] **Secure session cookie in production** - auth cookies set `httpOnly`, `sameSite=lax`, `secure=isProduction` (`apps/api/src/modules/auth/auth.routes.ts`).
 - [x] **Cookie clear consistency** - `clearCookie` now uses same attributes as `setCookie` (path/sameSite/secure/httpOnly) in `apps/api/src/modules/auth/auth.routes.ts`.
 - [x] **Admin bootstrap/management scripts** - `apps/api/scripts/`: `admin:create`, `admin:promote`, `admin:list`, `admin:delete` (use `admin:list`/`admin:delete --confirm <username>` to remove test accounts before public deploy).
+- [x] **TOTP MFA with recovery codes** - users can enable two-factor auth at `/account/security` (TOTP + 10 single-use recovery codes; two-step login; 5-attempt challenge lock; replay protection; secrets encrypted with `FLAG_ENCRYPTION_KEY`; audit events `AUTH_MFA_*`; tests in `apps/api/tests/auth.mfa.test.ts`).
 - [x] **Production startup docs** - README first-deploy section, root build/start scripts, PM2 example (`deploy/ecosystem.config.cjs`), and systemd/Caddy/Nginx examples documented.
 - [~] **Remove test/dev accounts from production DB** - tooling added (`admin:list`, `admin:delete`); must still be performed on the production DB before launch.
 - [ ] **CI smoke gate** - run `build`, `typecheck`, and API tests in CI before deploy.

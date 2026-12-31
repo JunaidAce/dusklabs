@@ -72,6 +72,38 @@ export const resetPasswordSchema = z.object({
   newPassword: passwordSchema,
 });
 
+export const MFA_CODE_HINT =
+  'Enter the 6-digit code from your authenticator app, or a recovery code.';
+
+export const mfaCodeSchema = z
+  .string()
+  .trim()
+  .min(6, 'Enter your 6-digit authenticator code or a recovery code')
+  .max(32, 'Verification code is too long');
+
+export const verifyMfaLoginSchema = z.object({
+  challengeToken: z.string().trim().min(32).max(256),
+  code: mfaCodeSchema,
+});
+
+export const setupMfaSchema = z.object({
+  password: z.string().min(1).max(128),
+});
+
+export const enableMfaSchema = z.object({
+  code: mfaCodeSchema,
+});
+
+export const disableMfaSchema = z.object({
+  password: z.string().min(1).max(128),
+  code: mfaCodeSchema,
+});
+
+export const regenerateRecoveryCodesSchema = z.object({
+  password: z.string().min(1).max(128),
+  code: mfaCodeSchema,
+});
+
 // [12; VULN-01: logoUrl uses httpUrlSchema]
 export const createTeamSchema = z.object({
   name: z.string().trim().min(2).max(40),

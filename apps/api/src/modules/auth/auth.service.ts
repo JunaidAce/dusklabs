@@ -10,6 +10,16 @@ import {
   sha256Hex,
   verifyPassword,
 } from '../../utils/crypto.js';
+import { decryptSecret, encryptSecret } from '../../utils/flagCrypto.js';
+import {
+  buildOtpAuthUri,
+  buildQrDataUrl,
+  generateRecoveryCodes,
+  generateTotpSecret,
+  hashRecoveryCode,
+  normalizeRecoveryCode,
+  verifyTotp,
+} from '../../utils/mfa.js';
 import {
   BadRequestError,
   ConflictError,
@@ -22,6 +32,14 @@ const MAX_FAILED_LOGINS = 3;
 const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
 const EMAIL_VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
 const PASSWORD_RESET_TTL_MS = 30 * 60 * 1000;
+const MFA_CHALLENGE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const MFA_CHALLENGE_MAX_ATTEMPTS = 5;
+const MFA_PENDING_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const MFA_RECOVERY_CODE_COUNT = 10;
+
+type SecondFactorResult =
+  | { method: 'TOTP'; step: number }
+  | { method: 'RECOVERY_CODE'; recoveryCodeId: string };
 
 export interface DevTokenOutbox {
   emailVerifyTokens: Map<string, string>;
@@ -38,6 +56,7 @@ export class AuthService {
       passwordResetTokens: new Map(),
     },
     private readonly settingsService?: PlatformSettingsService,
+    private readonly mfaKeyHex: string = '',
   ) {}
 
   async register(
@@ -272,6 +291,55 @@ export class AuthService {
       );
     }
 
+    if (user.mfaEnabled) {
+      if (!user.mfaSecret) {
+        throw new ForbiddenError(
+          'Two-factor authentication is misconfigured for this account',
+          'MFA_MISCONFIGURED',
+        );
+      }
+      const rawChallengeToken = generateOpaqueToken(32);
+      const challengeTokenHash = sha256Hex(rawChallengeToken);
+      const challengeExpiresAt = new Date(Date.now() + MFA_CHALLENGE_TTL_MS);
+      await this.prisma.$transaction([
+        this.prisma.user.update({
+          where: { id: user.id },
+          data: { failedLoginAttempts: 0, lockedUntil: null },
+        }),
+        this.prisma.mfaChallenge.deleteMany({
+          where: {
+            userId: user.id,
+            OR: [{ expiresAt: { lt: new Date() } }, { consumedAt: { not: null } }],
+          },
+        }),
+        this.prisma.mfaChallenge.updateMany({
+          where: { userId: user.id, consumedAt: null },
+          data: { consumedAt: new Date() },
+        }),
+        this.prisma.mfaChallenge.create({
+          data: {
+            userId: user.id,
+            tokenHash: challengeTokenHash,
+            expiresAt: challengeExpiresAt,
+          },
+        }),
+      ]);
+
+      await this.audit.record({
+        actorId: user.id,
+        action: 'AUTH_MFA_CHALLENGE_ISSUED',
+        entityType: 'User',
+        entityId: user.id,
+        ipAddress: meta.ipAddress,
+      });
+
+      return {
+        mfaRequired: true as const,
+        challengeToken: rawChallengeToken,
+        expiresAt: challengeExpiresAt,
+      };
+    }
+
     const rawSessionToken = generateOpaqueToken(32);
     const tokenHash = sha256Hex(rawSessionToken);
     const csrfSecret = generateOpaqueToken(24);
@@ -307,6 +375,7 @@ export class AuthService {
     });
 
     return {
+      mfaRequired: false as const,
       rawSessionToken,
       csrfSecret,
       expiresAt,
@@ -317,6 +386,488 @@ export class AuthService {
         email: user.email,
       },
     };
+  }
+
+  private async requireActiveUser(userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || user.deletedAt || user.accountStatus !== 'ACTIVE') {
+      throw new UnauthorizedError('Authentication required');
+    }
+    return user;
+  }
+
+  private async resolveSecondFactor(
+    user: { id: string; mfaSecret: string | null; mfaLastUsedStep: number | null },
+    code: string,
+  ): Promise<SecondFactorResult | null> {
+    if (!user.mfaSecret) return null;
+    const trimmed = code.trim();
+    const digits = trimmed.replace(/\s+/g, '');
+    if (/^\d{6}$/.test(digits)) {
+      let secret: string;
+      try {
+        secret = decryptSecret(user.mfaSecret, this.mfaKeyHex);
+      } catch {
+        return null;
+      }
+      const step = verifyTotp(secret, digits);
+      if (step === null) return null;
+      if (user.mfaLastUsedStep !== null && step <= user.mfaLastUsedStep) {
+        return null;
+      }
+      return { method: 'TOTP', step };
+    }
+
+    if (normalizeRecoveryCode(trimmed).length !== 10) return null;
+    const codeHash = hashRecoveryCode(trimmed, this.mfaKeyHex);
+    const row = await this.prisma.mfaRecoveryCode.findUnique({ where: { codeHash } });
+    if (!row || row.userId !== user.id || row.usedAt) return null;
+    return { method: 'RECOVERY_CODE', recoveryCodeId: row.id };
+  }
+
+  async verifyMfaLogin(
+    input: { challengeToken: string; code: string },
+    meta: { ipAddress?: string; userAgent?: string },
+  ) {
+    const challenge = await this.prisma.mfaChallenge.findUnique({
+      where: { tokenHash: sha256Hex(input.challengeToken) },
+      include: { user: true },
+    });
+    const now = Date.now();
+    const invalidChallengeMessage =
+      'Verification session is invalid or has expired. Sign in again.';
+
+    if (
+      !challenge ||
+      challenge.consumedAt ||
+      challenge.expiresAt.getTime() <= now ||
+      challenge.attempts >= MFA_CHALLENGE_MAX_ATTEMPTS
+    ) {
+      throw new UnauthorizedError(invalidChallengeMessage, 'MFA_CHALLENGE_INVALID');
+    }
+
+    const user = challenge.user;
+    if (
+      !user ||
+      user.deletedAt ||
+      user.accountStatus !== 'ACTIVE' ||
+      !user.mfaEnabled ||
+      !user.mfaSecret
+    ) {
+      throw new UnauthorizedError(invalidChallengeMessage, 'MFA_CHALLENGE_INVALID');
+    }
+
+    const factor = await this.resolveSecondFactor(user, input.code);
+    if (!factor) {
+      const nextAttempts = challenge.attempts + 1;
+      await this.prisma.mfaChallenge.update({
+        where: { id: challenge.id },
+        data: { attempts: nextAttempts },
+      });
+      await this.audit.record({
+        actorId: user.id,
+        action: 'AUTH_MFA_FAILED',
+        entityType: 'User',
+        entityId: user.id,
+        metadata: { attempts: nextAttempts },
+        ipAddress: meta.ipAddress,
+      });
+      if (nextAttempts >= MFA_CHALLENGE_MAX_ATTEMPTS) {
+        throw new UnauthorizedError(
+          'Too many invalid verification codes. Sign in again.',
+          'MFA_CHALLENGE_LOCKED',
+        );
+      }
+      throw new UnauthorizedError('Invalid verification code', 'MFA_INVALID_CODE');
+    }
+
+    const rawSessionToken = generateOpaqueToken(32);
+    const tokenHash = sha256Hex(rawSessionToken);
+    const csrfSecret = generateOpaqueToken(24);
+    const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+
+    const method = await this.prisma.$transaction(async (tx) => {
+      const consumedChallenge = await tx.mfaChallenge.updateMany({
+        where: {
+          id: challenge.id,
+          consumedAt: null,
+          expiresAt: { gt: new Date() },
+          attempts: { lt: MFA_CHALLENGE_MAX_ATTEMPTS },
+        },
+        data: { consumedAt: new Date() },
+      });
+      if (consumedChallenge.count !== 1) {
+        throw new UnauthorizedError(invalidChallengeMessage, 'MFA_CHALLENGE_INVALID');
+      }
+
+      if (factor.method === 'TOTP') {
+        const claimed = await tx.user.updateMany({
+          where: {
+            id: user.id,
+            OR: [{ mfaLastUsedStep: null }, { mfaLastUsedStep: { lt: factor.step } }],
+          },
+          data: {
+            mfaLastUsedStep: factor.step,
+            lastLoginAt: new Date(),
+            failedLoginAttempts: 0,
+            lockedUntil: null,
+          },
+        });
+        if (claimed.count !== 1) {
+          throw new UnauthorizedError('Invalid verification code', 'MFA_INVALID_CODE');
+        }
+      } else {
+        const consumedCode = await tx.mfaRecoveryCode.updateMany({
+          where: { id: factor.recoveryCodeId, userId: user.id, usedAt: null },
+          data: { usedAt: new Date() },
+        });
+        if (consumedCode.count !== 1) {
+          throw new UnauthorizedError('Invalid verification code', 'MFA_INVALID_CODE');
+        }
+        await tx.user.update({
+          where: { id: user.id },
+          data: { lastLoginAt: new Date(), failedLoginAttempts: 0, lockedUntil: null },
+        });
+      }
+
+      await tx.session.create({
+        data: {
+          userId: user.id,
+          tokenHash,
+          csrfSecret,
+          ipAddress: meta.ipAddress ?? null,
+          userAgent: meta.userAgent ?? null,
+          expiresAt,
+        },
+      });
+
+      await tx.mfaChallenge.updateMany({
+        where: { userId: user.id, consumedAt: null, id: { not: challenge.id } },
+        data: { consumedAt: new Date() },
+      });
+
+      return factor.method;
+    });
+
+    await this.audit.record({
+      actorId: user.id,
+      action: 'AUTH_MFA_VERIFIED',
+      entityType: 'User',
+      entityId: user.id,
+      metadata: { method },
+      ipAddress: meta.ipAddress,
+    });
+    await this.audit.record({
+      actorId: user.id,
+      action: 'AUTH_LOGIN_SUCCESS',
+      entityType: 'User',
+      entityId: user.id,
+      metadata: { mfa: true },
+      ipAddress: meta.ipAddress,
+    });
+
+    return {
+      rawSessionToken,
+      csrfSecret,
+      expiresAt,
+      user: {
+        id: user.id,
+        username: user.username,
+        displayName: user.displayName,
+        email: user.email,
+      },
+    };
+  }
+
+  async getMfaStatus(userId: string) {
+    const user = await this.requireActiveUser(userId);
+    const recoveryCodesRemaining = user.mfaEnabled
+      ? await this.prisma.mfaRecoveryCode.count({
+          where: { userId: user.id, usedAt: null },
+        })
+      : 0;
+    return {
+      enabled: user.mfaEnabled,
+      enabledAt: user.mfaEnabledAt,
+      recoveryCodesRemaining,
+    };
+  }
+
+  async beginMfaSetup(userId: string, password: string, meta: { ipAddress?: string }) {
+    const user = await this.requireActiveUser(userId);
+    if (user.mfaEnabled) {
+      throw new ConflictError(
+        'Two-factor authentication is already enabled. Disable it before setting up again.',
+        'MFA_ALREADY_ENABLED',
+      );
+    }
+    if (!(await verifyPassword(user.passwordHash, password))) {
+      await this.audit.record({
+        actorId: user.id,
+        action: 'AUTH_MFA_SETUP_FAILED',
+        entityType: 'User',
+        entityId: user.id,
+        metadata: { reason: 'INVALID_PASSWORD' },
+        ipAddress: meta.ipAddress,
+      });
+      throw new UnauthorizedError('Invalid password', 'INVALID_PASSWORD');
+    }
+
+    const secret = generateTotpSecret();
+    const encryptedSecret = encryptSecret(secret, this.mfaKeyHex);
+    const expiresAt = new Date(Date.now() + MFA_PENDING_TTL_MS);
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        mfaPendingSecret: encryptedSecret,
+        mfaPendingExpiresAt: expiresAt,
+      },
+    });
+
+    const otpauthUri = buildOtpAuthUri({ secret, accountName: user.email });
+    const qrDataUrl = buildQrDataUrl(otpauthUri);
+
+    await this.audit.record({
+      actorId: user.id,
+      action: 'AUTH_MFA_SETUP_STARTED',
+      entityType: 'User',
+      entityId: user.id,
+      ipAddress: meta.ipAddress,
+    });
+
+    return { secret, otpauthUri, qrDataUrl, expiresAt };
+  }
+
+  async enableMfa(userId: string, code: string, meta: { ipAddress?: string }) {
+    const user = await this.requireActiveUser(userId);
+    if (user.mfaEnabled) {
+      throw new ConflictError('Two-factor authentication is already enabled', 'MFA_ALREADY_ENABLED');
+    }
+    if (
+      !user.mfaPendingSecret ||
+      !user.mfaPendingExpiresAt ||
+      user.mfaPendingExpiresAt.getTime() <= Date.now()
+    ) {
+      throw new BadRequestError(
+        'Two-factor setup has expired. Start setup again.',
+        'MFA_SETUP_EXPIRED',
+      );
+    }
+
+    let pendingSecret: string;
+    try {
+      pendingSecret = decryptSecret(user.mfaPendingSecret, this.mfaKeyHex);
+    } catch {
+      throw new BadRequestError(
+        'Two-factor setup has expired. Start setup again.',
+        'MFA_SETUP_EXPIRED',
+      );
+    }
+
+    const matchedStep = verifyTotp(pendingSecret, code);
+    if (matchedStep === null) {
+      await this.audit.record({
+        actorId: user.id,
+        action: 'AUTH_MFA_ENABLE_FAILED',
+        entityType: 'User',
+        entityId: user.id,
+        metadata: { reason: 'INVALID_CODE' },
+        ipAddress: meta.ipAddress,
+      });
+      throw new BadRequestError('Invalid verification code', 'MFA_INVALID_CODE');
+    }
+
+    const recoveryCodes = generateRecoveryCodes(MFA_RECOVERY_CODE_COUNT);
+    const encryptedPendingSecret = user.mfaPendingSecret;
+
+    await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.user.updateMany({
+        where: {
+          id: user.id,
+          mfaEnabled: false,
+          mfaPendingSecret: encryptedPendingSecret,
+        },
+        data: {
+          mfaEnabled: true,
+          mfaSecret: encryptedPendingSecret,
+          mfaPendingSecret: null,
+          mfaPendingExpiresAt: null,
+          mfaEnabledAt: new Date(),
+          mfaLastUsedStep: null,
+        },
+      });
+      if (updated.count !== 1) {
+        throw new ConflictError(
+          'Two-factor authentication state changed. Reload and retry.',
+          'MFA_CONFLICT',
+        );
+      }
+      await tx.mfaRecoveryCode.deleteMany({ where: { userId: user.id } });
+      for (const recoveryCode of recoveryCodes) {
+        await tx.mfaRecoveryCode.create({
+          data: {
+            userId: user.id,
+            codeHash: hashRecoveryCode(recoveryCode, this.mfaKeyHex),
+          },
+        });
+      }
+    });
+
+    await this.audit.record({
+      actorId: user.id,
+      action: 'AUTH_MFA_ENABLED',
+      entityType: 'User',
+      entityId: user.id,
+      metadata: { recoveryCodes: recoveryCodes.length },
+      ipAddress: meta.ipAddress,
+    });
+
+    return { enabled: true, recoveryCodes };
+  }
+
+  async disableMfa(
+    userId: string,
+    input: { password: string; code: string },
+    meta: { ipAddress?: string },
+  ) {
+    const user = await this.requireActiveUser(userId);
+    if (!user.mfaEnabled || !user.mfaSecret) {
+      throw new BadRequestError('Two-factor authentication is not enabled', 'MFA_NOT_ENABLED');
+    }
+    if (!(await verifyPassword(user.passwordHash, input.password))) {
+      await this.audit.record({
+        actorId: user.id,
+        action: 'AUTH_MFA_DISABLE_FAILED',
+        entityType: 'User',
+        entityId: user.id,
+        metadata: { reason: 'INVALID_PASSWORD' },
+        ipAddress: meta.ipAddress,
+      });
+      throw new UnauthorizedError('Invalid password', 'INVALID_PASSWORD');
+    }
+    const factor = await this.resolveSecondFactor(user, input.code);
+    if (!factor) {
+      await this.audit.record({
+        actorId: user.id,
+        action: 'AUTH_MFA_DISABLE_FAILED',
+        entityType: 'User',
+        entityId: user.id,
+        metadata: { reason: 'INVALID_CODE' },
+        ipAddress: meta.ipAddress,
+      });
+      throw new BadRequestError('Invalid verification code', 'MFA_INVALID_CODE');
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: user.id },
+        data: {
+          mfaEnabled: false,
+          mfaSecret: null,
+          mfaPendingSecret: null,
+          mfaPendingExpiresAt: null,
+          mfaLastUsedStep: null,
+          mfaEnabledAt: null,
+        },
+      });
+      await tx.mfaRecoveryCode.deleteMany({ where: { userId: user.id } });
+      await tx.mfaChallenge.updateMany({
+        where: { userId: user.id, consumedAt: null },
+        data: { consumedAt: new Date() },
+      });
+    });
+
+    await this.audit.record({
+      actorId: user.id,
+      action: 'AUTH_MFA_DISABLED',
+      entityType: 'User',
+      entityId: user.id,
+      metadata: { method: factor.method },
+      ipAddress: meta.ipAddress,
+    });
+
+    return { enabled: false };
+  }
+
+  async regenerateRecoveryCodes(
+    userId: string,
+    input: { password: string; code: string },
+    meta: { ipAddress?: string },
+  ) {
+    const user = await this.requireActiveUser(userId);
+    if (!user.mfaEnabled || !user.mfaSecret) {
+      throw new BadRequestError('Two-factor authentication is not enabled', 'MFA_NOT_ENABLED');
+    }
+    if (!(await verifyPassword(user.passwordHash, input.password))) {
+      await this.audit.record({
+        actorId: user.id,
+        action: 'AUTH_MFA_RECOVERY_CODES_FAILED',
+        entityType: 'User',
+        entityId: user.id,
+        metadata: { reason: 'INVALID_PASSWORD' },
+        ipAddress: meta.ipAddress,
+      });
+      throw new UnauthorizedError('Invalid password', 'INVALID_PASSWORD');
+    }
+    const factor = await this.resolveSecondFactor(user, input.code);
+    if (!factor) {
+      await this.audit.record({
+        actorId: user.id,
+        action: 'AUTH_MFA_RECOVERY_CODES_FAILED',
+        entityType: 'User',
+        entityId: user.id,
+        metadata: { reason: 'INVALID_CODE' },
+        ipAddress: meta.ipAddress,
+      });
+      throw new BadRequestError('Invalid verification code', 'MFA_INVALID_CODE');
+    }
+
+    const recoveryCodes = generateRecoveryCodes(MFA_RECOVERY_CODE_COUNT);
+    await this.prisma.$transaction(async (tx) => {
+      if (factor.method === 'TOTP') {
+        const claimed = await tx.user.updateMany({
+          where: {
+            id: user.id,
+            OR: [{ mfaLastUsedStep: null }, { mfaLastUsedStep: { lt: factor.step } }],
+          },
+          data: { mfaLastUsedStep: factor.step },
+        });
+        if (claimed.count !== 1) {
+          throw new ConflictError(
+            'Verification code was already used. Retry with a new code.',
+            'MFA_CODE_USED',
+          );
+        }
+      } else {
+        const consumed = await tx.mfaRecoveryCode.updateMany({
+          where: { id: factor.recoveryCodeId, userId: user.id, usedAt: null },
+          data: { usedAt: new Date() },
+        });
+        if (consumed.count !== 1) {
+          throw new ConflictError('Recovery code was already used.', 'MFA_CODE_USED');
+        }
+      }
+      await tx.mfaRecoveryCode.deleteMany({ where: { userId: user.id } });
+      for (const recoveryCode of recoveryCodes) {
+        await tx.mfaRecoveryCode.create({
+          data: {
+            userId: user.id,
+            codeHash: hashRecoveryCode(recoveryCode, this.mfaKeyHex),
+          },
+        });
+      }
+    });
+
+    await this.audit.record({
+      actorId: user.id,
+      action: 'AUTH_MFA_RECOVERY_CODES_REGENERATED',
+      entityType: 'User',
+      entityId: user.id,
+      metadata: { recoveryCodes: recoveryCodes.length, method: factor.method },
+      ipAddress: meta.ipAddress,
+    });
+
+    return { recoveryCodes };
   }
 
   async logout(sessionId: string, userId: string, ipAddress?: string) {

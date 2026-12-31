@@ -3,6 +3,7 @@ import { PageLayout } from './components/layout/PageLayout';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import { AboutPage } from './pages/AboutPage';
+import { AccountSecurityPage } from './pages/AccountSecurityPage';
 import { AchievementsPage } from './pages/AchievementsPage';
 import { AdminAnalyticsPage } from './pages/AdminAnalyticsPage';
 import { AdminAuditLogsPage } from './pages/AdminAuditLogsPage';
@@ -75,6 +76,14 @@ export function App() {
               element={
                 <ProtectedRoute>
                   <NotificationsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/account/security"
+              element={
+                <ProtectedRoute>
+                  <AccountSecurityPage />
                 </ProtectedRoute>
               }
             />

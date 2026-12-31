@@ -81,7 +81,14 @@ export async function buildApp(options: BuildAppOptions = {}) {
   const auditService = new AuditService(prisma);
   const settingsService = new PlatformSettingsService(prisma, auditService);
   const pagesService = new PagesService(prisma, auditService);
-  const authService = new AuthService(prisma, auditService, !isProduction, undefined, settingsService);
+  const authService = new AuthService(
+    prisma,
+    auditService,
+    !isProduction,
+    undefined,
+    settingsService,
+    env.FLAG_ENCRYPTION_KEY,
+  );
   const { attachSession, requireAuth, requireCsrf, requirePermission } = createAuthMiddleware(
     prisma,
     allowedOrigins,
