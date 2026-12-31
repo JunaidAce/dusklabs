@@ -56,6 +56,7 @@ export function LoginPage() {
               label="PASSWORD"
               type="password"
               autoComplete="current-password"
+              hint="3 wrong attempts will lock your account for 15 minutes."
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required

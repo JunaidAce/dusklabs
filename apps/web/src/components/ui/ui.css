@@ -87,6 +87,12 @@
   border-color: var(--color-gold);
 }
 
+.dl-field-hint {
+  font-size: var(--text-label);
+  color: var(--text-ash);
+  letter-spacing: 0.3px;
+}
+
 .dl-field-error {
   font-size: var(--text-label);
   color: var(--color-gold);

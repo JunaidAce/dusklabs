@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { resetPasswordSchema } from '@strawlabs/shared';
+import { PASSWORD_HINT, resetPasswordSchema } from '@strawlabs/shared';
 import { Button, LinkButton } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
@@ -63,9 +63,11 @@ export function ResetPasswordPage() {
             <form onSubmit={handleSubmit}>
               <Input label="RESET TOKEN" value={token} onChange={(e) => setToken(e.target.value)} required />
               <Input
-                label="NEW PASSWORD (MIN 12 CHARS)"
+                label="NEW PASSWORD (MIN 8 CHARS)"
                 type="password"
                 autoComplete="new-password"
+                placeholder="8+ characters with 1 number and 1 symbol"
+                hint={PASSWORD_HINT}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 required

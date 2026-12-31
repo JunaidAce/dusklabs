@@ -151,7 +151,7 @@ describe('Auth, Session, CSRF, RBAC & Rate-Limit Security', () => {
     expect(allowed.json().authorized).toBe(true);
   });
 
-  it('locks account after 5 consecutive failed logins and supports password reset session revocation', async () => {
+  it('locks account after 3 consecutive failed logins and supports password reset session revocation', async () => {
     const email = `lock_${suffix}@strawlabs.local`;
     const username = `lock_${suffix}`;
     const password = 'InitialPassword!12345';
@@ -170,7 +170,7 @@ describe('Auth, Session, CSRF, RBAC & Rate-Limit Security', () => {
     });
     const activeCookie = extractCookie(validLogin.headers['set-cookie']);
 
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 3; i++) {
       const fail = await appCtx.app.inject({
         method: 'POST',
         url: '/api/v1/auth/login',
@@ -186,6 +186,7 @@ describe('Auth, Session, CSRF, RBAC & Rate-Limit Security', () => {
     });
     expect(lockedRes.statusCode).toBe(403);
     expect(lockedRes.json().error.code).toBe('ACCOUNT_LOCKED');
+    expect(lockedRes.json().error.message).toContain('3 failed login attempts');
 
     // Password reset unlocks account & revokes active sessions
     await appCtx.app.inject({
@@ -209,6 +210,37 @@ describe('Auth, Session, CSRF, RBAC & Rate-Limit Security', () => {
       headers: { cookie: activeCookie },
     });
     expect(oldSessionCheck.statusCode).toBe(401);
+  });
+
+  it('enforces password policy: at least 8 characters with one number and one symbol', async () => {
+    const weakPasswords = ['Abcdef!', 'Abcdefgh', 'Abcdefg1'];
+    for (const [idx, password] of weakPasswords.entries()) {
+      const res = await appCtx.app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/register',
+        payload: {
+          username: `pwpol_${idx}_${suffix}`,
+          displayName: 'Policy Test',
+          email: `pwpol_${idx}_${suffix}@strawlabs.local`,
+          password,
+        },
+      });
+      expect(res.statusCode).toBe(400);
+      expect(res.json().error.code).toBe('VALIDATION_ERROR');
+    }
+
+    const ok = await appCtx.app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: {
+        username: `pwpol_ok_${suffix}`,
+        displayName: 'Policy Test',
+        email: `pwpol_ok_${suffix}@strawlabs.local`,
+        password: 'Abcdef1!',
+      },
+    });
+    expect(ok.statusCode).toBe(201);
+    createdUserIds.push(ok.json().user.id);
   });
 
   it('enforces endpoint rate limiting on login attempts', async () => {

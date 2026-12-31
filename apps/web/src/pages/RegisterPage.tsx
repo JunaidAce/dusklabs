@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { registerSchema } from '@strawlabs/shared';
+import { PASSWORD_HINT, registerSchema } from '@strawlabs/shared';
 import { Button, LinkButton } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
@@ -52,7 +52,7 @@ export function RegisterPage() {
       const nextErrors: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
         const key = String(issue.path[0] ?? 'form');
-        nextErrors[key] = issue.message;
+        if (!nextErrors[key]) nextErrors[key] = issue.message;
       }
       setFieldErrors(nextErrors);
       return;
@@ -137,9 +137,11 @@ export function RegisterPage() {
                 />
               )}
               <Input
-                label="PASSWORD (MIN 12 CHARS)"
+                label="PASSWORD (MIN 8 CHARS)"
                 type="password"
                 autoComplete="new-password"
+                placeholder="8+ characters with 1 number and 1 symbol"
+                hint={PASSWORD_HINT}
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
                 error={fieldErrors.password}

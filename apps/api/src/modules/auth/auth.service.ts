@@ -18,7 +18,7 @@ import {
 } from '../../utils/errors.js';
 
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
-const MAX_FAILED_LOGINS = 5;
+const MAX_FAILED_LOGINS = 3;
 const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
 const EMAIL_VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
 const PASSWORD_RESET_TTL_MS = 30 * 60 * 1000;
@@ -230,8 +230,12 @@ export class AuthService {
 
 
     if (user.lockedUntil && user.lockedUntil.getTime() > Date.now()) {
+      const remainingMinutes = Math.max(
+        1,
+        Math.ceil((user.lockedUntil.getTime() - Date.now()) / 60_000),
+      );
       throw new ForbiddenError(
-        'Account temporarily locked due to repeated failed login attempts',
+        `Account temporarily locked after ${MAX_FAILED_LOGINS} failed login attempts. Try again in ${remainingMinutes} minute${remainingMinutes === 1 ? '' : 's'}.`,
         'ACCOUNT_LOCKED',
       );
     }

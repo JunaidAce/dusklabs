@@ -20,6 +20,16 @@ import {
 const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const usernameRegex = /^[a-zA-Z0-9_]{3,24}$/;
 
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_HINT = 'At least 8 characters, including one number and one symbol.';
+
+export const passwordSchema = z
+  .string()
+  .min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters`)
+  .max(128, 'Password must be at most 128 characters')
+  .refine((value) => /\d/.test(value), 'Password must include at least one number')
+  .refine((value) => /[^A-Za-z0-9]/.test(value), 'Password must include at least one symbol');
+
 // [330; VULN-01 guard]
 export const httpUrlSchema = z
   .string()
@@ -40,7 +50,7 @@ export const registerSchema = z.object({
   username: z.string().regex(usernameRegex, 'Username must be 3-24 alphanumeric or underscore characters'),
   displayName: z.string().trim().min(2).max(48),
   email: z.string().trim().email().max(254).transform((v) => v.toLowerCase()),
-  password: z.string().min(12, 'Password must be at least 12 characters').max(128),
+  password: passwordSchema,
   country: z.string().trim().length(2).toUpperCase().optional(),
   registrationCode: z.string().trim().min(1).max(64).optional(),
 });
@@ -59,7 +69,7 @@ export const forgotPasswordSchema = z.object({
 // [12]
 export const resetPasswordSchema = z.object({
   token: z.string().min(32).max(256),
-  newPassword: z.string().min(12).max(128),
+  newPassword: passwordSchema,
 });
 
 // [12; VULN-01: logoUrl uses httpUrlSchema]
