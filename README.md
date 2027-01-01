@@ -165,7 +165,7 @@ npm run test:api                   # Run API tests (Vitest)
 
 > API tests require a correctly configured test database/environment. Do not run migrations/reset/seed against production data.
 
-### Admin / User Management
+### Admin and User Management
 
 ```bash
 npm --workspace=apps/api run admin:create -- --username <u> --email <e> --password <p> [--display-name <n>]
@@ -176,7 +176,7 @@ npm --workspace=apps/api run admin:delete -- --email <e> --confirm <username>
 
 > `admin:delete` is destructive and requires `--confirm <username>`. Use it to remove test accounts before public deployment.
 
-### Database (SQLite evaluation)
+### Database ((SQLite evaluation))
 
 ```bash
 npm run db:sync:sqlite             # Sync SQLite schema from Prisma schema
