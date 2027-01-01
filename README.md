@@ -1,6 +1,6 @@
 <div align="center">
 
-# StrawLabs
+# STRAW<sup>LABS</sup>
 
 A Jeopardy-style Capture The Flag platform for learning, building challenges, and competing with a community.
 
