@@ -1,22 +1,61 @@
+<div align="center">
+
+<img src="apps/web/public/strawlabs-mark.svg" width="112" alt="StrawLabs mark" />
+
 # StrawLabs
 
-StrawLabs is a Capture The Flag (CTF) competition platform built as a TypeScript monorepo. It includes a React/Vite web frontend, a Fastify API backend, Prisma database schemas (PostgreSQL primary, SQLite evaluation fallback), and an optional Rust attachment-processing microservice.
+### Where curiosity meets exploitation.
 
-## Tech Stack
+A Jeopardy-style Capture The Flag platform for learning, building challenges, and competing with a community.
+
+<br />
+
+![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=nodedotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Fastify](https://img.shields.io/badge/API-Fastify-000000?logo=fastify&logoColor=white)
+![Database](https://img.shields.io/badge/Database-PostgreSQL%20%7C%20SQLite-4169E1?logo=postgresql&logoColor=white)
+
+</div>
+
+## Platform Highlights
+
+| | |
+|---|---|
+| 🏁 **CTF competitions** | Challenges, teams, submissions, scoring, and live leaderboards |
+| 🧩 **Challenge authoring** | Admin tools for challenge content, categories, hints, and attachments |
+| 👥 **Community features** | Profiles, achievements, announcements, and team play |
+| 🛡️ **Platform security** | Session and CSRF protections, optional TOTP MFA, audit events, and moderation |
+| 📊 **Operations** | Admin dashboard, analytics, settings, and configurable pages |
+| ⚙️ **Flexible stack** | PostgreSQL for deployment, SQLite for local evaluation, optional Rust attachment service |
+
+## Contents
+
+- [Technology](#technology)
+- [Project layout](#project-layout)
+- [Prerequisites](#prerequisites)
+- [Local development](#local-development)
+- [Environment configuration](#environment-configuration)
+- [Scripts and operations](#scripts-and-operations)
+- [Production deployment](#production-deployment)
+- [Optional Rust attachment service](#optional-rust-attachment-service)
+- [Security notes](#security-notes)
+
+## Technology
 
 - **Web:** React 18, Vite, TypeScript, React Router
 - **API:** Fastify, TypeScript, Prisma
-- **Database:** PostgreSQL (production/default schema) or SQLite (local/academic evaluation)
-- **Shared:** `@strawlabs/shared` workspace for shared schemas/types
-- **Optional service:** Rust attachment processor (`services/rust`) with TypeScript fallback support
+- **Database:** PostgreSQL (production/default schema) or SQLite (local evaluation)
+- **Shared:** `@strawlabs/shared` workspace for schemas and types
+- **Optional service:** Rust attachment processor (`services/rust`) with a TypeScript fallback
 
-## Repository Structure
+## Project Layout
 
 ```text
 .
 ├── apps/
 │   ├── api/                # Fastify API, Prisma schemas, tests
-│   └── web/                # React + Vite frontend
+│   └── web/                # React + Vite frontend and StrawLabs favicon
 ├── packages/
 │   └── shared/             # Shared schemas/types
 ├── services/
@@ -33,9 +72,9 @@ StrawLabs is a Capture The Flag (CTF) competition platform built as a TypeScript
 - **PostgreSQL** (only if using PostgreSQL locally/production)
 - **Rust/Cargo** (only if running the optional Rust attachment service)
 
-## Quick Start (Local Development, SQLite)
+## Local Development
 
-Run commands from the repository root: `D:\openCboy\strawlabs` (or your clone path).
+Run commands from the repository root.
 
 ### 1) Install dependencies
 
@@ -103,7 +142,7 @@ npm run dev:web
 Default web: `http://localhost:5173`  
 The Vite dev server proxies `/api` requests to `http://localhost:4000`.
 
-## Environment Variables
+## Environment Configuration
 
 See `.env.example` for the full list. Important values:
 
@@ -121,7 +160,7 @@ See `.env.example` for the full list. Important values:
 | `RUST_ATTACHMENT_URL` | Optional Rust attachment service URL |
 | `ALLOW_TS_ATTACHMENT_FALLBACK` | Whether TS attachment fallback is allowed |
 
-## Common Commands
+## Scripts and Operations
 
 Run from repository root unless noted.
 
@@ -153,8 +192,8 @@ npm run start:api                  # Start API from apps/api/dist/server.js
 ### Typecheck
 
 ```bash
-npm run -w apps/api run typecheck  # API typecheck
-npm run -w apps/web run typecheck  # Web typecheck
+npm run typecheck --workspace=apps/api
+npm run typecheck --workspace=apps/web
 ```
 
 ### Tests
@@ -176,7 +215,7 @@ npm --workspace=apps/api run admin:delete -- --email <e> --confirm <username>
 
 > `admin:delete` is destructive and requires `--confirm <username>`. Use it to remove test accounts before public deployment.
 
-### Database ((SQLite evaluation))
+### Database (SQLite evaluation)
 
 ```bash
 npm run db:sync:sqlite             # Sync SQLite schema from Prisma schema
@@ -198,7 +237,7 @@ For production deployments, use `prisma migrate deploy` with the PostgreSQL sche
 npx prisma migrate deploy --schema=apps/api/prisma/schema.prisma
 ```
 
-## First Production Deploy
+## Production Deployment
 
 Read **`PUBLIC_DEPLOYMENT_CHECKLIST.md`** before exposing the app publicly. This section is the minimal technical deploy flow; the checklist covers security/ops/CTF readiness.
 
@@ -339,7 +378,7 @@ server {
 
 The `services/rust` directory contains an optional attachment processor. See `services/rust/README.md` for Rust-specific setup. If not using Rust, configure the API according to your environment and fallback policy (`ALLOW_TS_ATTACHMENT_FALLBACK`).
 
-## Security
+## Security Notes
 
 - Never commit `.env`, secrets, local DB files, or uploaded attachments.
 - Use strong random production secrets (replace all `.env.example` placeholders).
