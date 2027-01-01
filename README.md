@@ -1,10 +1,6 @@
 <div align="center">
 
-<img src="apps/web/public/strawlabs-mark.svg" width="112" alt="StrawLabs mark" />
-
 # StrawLabs
-
-### Where curiosity meets exploitation.
 
 A Jeopardy-style Capture The Flag platform for learning, building challenges, and competing with a community.
 
